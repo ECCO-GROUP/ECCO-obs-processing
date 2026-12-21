@@ -50,9 +50,22 @@ them; `uv run ecco-obs --version` prints the package version.
    keeping only the parts that still hold. Superseded content is not copied.
 
 9. **Fixtures.** Copy `grids/*.nc` (llc90, llc270, llc540, TPOSE, polar_stereo_n_25km) and
-   `tests/fixtures/golden_transformation/` unchanged. `.gitattributes` marks them binary; total
-   is about 13 MB, under the threshold where Git LFS is worth its friction. A test asserts each
-   Grid file opens and carries a `name` attribute.
+   ECCO-obs-pipeline's `tests/fixtures/golden_transformation/` as `tests/fixtures/golden/`,
+   files unchanged. `.gitattributes` marks them binary; total is about 13 MB, under the
+   threshold where Git LFS is worth its friction. A test asserts each Grid file opens and
+   carries a `name` attribute.
+
+## As built
+
+- argparse, not Typer.
+- A test's directory sets its marker; a test outside `unit/`, `integration/`, or `live/` fails
+  collection.
+- Coverage fail-under is 100, the measured value.
+- The pydantic plugin and the mypy overrides block wait for the first dependency that needs
+  them. netCDF4 is a dev dependency for the fixture test.
+- The enabled and rejected ruff families are in `pyproject.toml`.
+- Carried-over ADRs are 0003 to 0005.
+- The polar stereographic Grid's `name` is `polar_stereo_n_25km_demo`, not its filename.
 
 ## Out of scope
 

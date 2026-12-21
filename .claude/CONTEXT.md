@@ -67,7 +67,6 @@ _Avoid_: output, aggregation
 - "Granule" in ECCO-obs-pipeline meant one harvested file, and harvest rewrote files so that one
   file was one day. Here a **Granule** is the provider's file as served; cutting it into
   **Steps** is the job of **Step inputs**.
-
 - "Transformation" in ECCO-obs-pipeline meant a Solr record, a pipeline stage, and the act of
   regridding. Retired: say mapping for the act; the stage and record no longer exist.
 - "Output" in the redesign document covered both a **Record** and an **Export**. Resolved: they
