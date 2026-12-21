@@ -34,9 +34,10 @@ Delivered as three PRs: 01a (steps 1 to 3), 01b (step 4), 01c (steps 5 to 9).
 
 4. **Database schema and migrations.** SQLAlchemy Core tables `event`, `granule`, `record`,
    `run`; Alembic initialised with the first migration. One module, `ecco_obs/state.py`, exposes
-   plain functions (`record_built`, `record_failed`, `stale_records`, `events_for`); nothing else
-   imports SQLAlchemy. `export` enters with 04 and worker heartbeats with 08, each as its own
-   migration.
+   plain functions (`granule_listed`, `record_built`, `record_failed`, `records`, `events_for`);
+   nothing else imports SQLAlchemy. Stale Records are the planner's job (step 5), since only it
+   knows the expected fingerprints. `export` enters with 04 and worker heartbeats with 08, each
+   as its own migration.
    Test first: migrating an empty file to head and back down; each function against a temp DB;
    replaying the event log from empty reproduces the current-state tables (hypothesis over
    random event sequences).
