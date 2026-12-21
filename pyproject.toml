@@ -1,0 +1,85 @@
+[project]
+name = "ecco-obs"
+version = "0.1.0"
+description = "ECCO observation processing"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = []
+
+[project.scripts]
+ecco-obs = "ecco_obs.cli:main"
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "netcdf4>=1.7.6",
+    "pre-commit",
+    "pytest",
+    "pytest-cov",
+    "ruff",
+]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+warn_unreachable = true
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Rejected families, so they are not re-proposed:
+#   ANN  duplicates mypy strict, and its Any ban fights untyped netCDF and xarray edges
+extend-select = [
+    "I",  # isort
+    "B",  # bugbear
+    "UP",  # pyupgrade
+    "SIM",  # flake8-simplify
+    "PT",  # flake8-pytest-style
+    "D",  # pydocstyle, public functions and classes in src/ only
+    "DTZ",  # naive datetimes; Steps are UTC days
+    "PTH",  # pathlib over os.path
+    "RUF",  # ruff-specific, including stale noqa and confusable unicode
+]
+ignore = [
+    "SIM108",  # forced ternaries read worse when branches carry units or comments
+    "D100",  # module docstrings would mostly restate the filename
+    "D104",  # same for packages
+    "D105",  # magic methods document themselves
+    "D107",  # the class docstring covers construction
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D"]  # a test's name is its description
+
+[tool.ruff.lint.isort]
+known-first-party = ["ecco_obs"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "pep257"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "-p", "pytester",
+    "-m", "not live",
+    "--cov=ecco_obs",
+    "--cov-branch",
+    "--cov-report=term-missing:skip-covered",
+]
+markers = [
+    "unit: fast, no I/O beyond tmp_path",
+    "integration: real files, real SQLite, no network",
+    "live: hits real providers; run weekly, never in PR CI",
+]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.report]
+fail_under = 100
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

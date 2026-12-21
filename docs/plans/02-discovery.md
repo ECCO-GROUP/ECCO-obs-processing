@@ -28,9 +28,8 @@ responses in tests and from live CMR on a developer's machine, and these Guarant
    5xx mid-listing (incomplete, classed provider), a revision bump with unchanged checksum (no
    new revision), a changed checksum (new revision).
 
-4. **Granule dates.** Coverage comes from UMM-G `TemporalExtent` only. Record what each
-   recorded Granule actually reports, because the shape of these extents (instant, range, how
-   the producer stamps a day) is input to the store design in 04.
+4. **Granule dates.** Coverage comes from UMM-G `TemporalExtent` only. Note what each recorded
+   Granule reports (instant or range, how the producer stamps a day); 04 depends on it.
    Test first: each recorded fixture maps to the Step a scientist names for it.
 
 5. **Downloads.** Authenticated fetch with Earthdata credentials from `.netrc`, timeouts,
@@ -45,9 +44,8 @@ responses in tests and from live CMR on a developer's machine, and these Guarant
 7. **Live check.** `tests/live/test_cmr.py`, marked `live`: lists one recent week of each
    configured CMR collection and asserts the response still parses.
 
-8. **Findings note.** A short `docs/plans/02-findings.md` on what real records looked like:
-   extents, revision behaviour, checksum availability per provider. Plan 04 is revised against it
-   before it starts.
+8. **Findings note.** `docs/plans/02-findings.md`: extents, revision behaviour, and checksum
+   availability per provider, as seen in real records. 04 is revised against it.
 
 ## Out of scope
 

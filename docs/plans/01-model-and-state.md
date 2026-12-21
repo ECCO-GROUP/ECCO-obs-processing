@@ -39,8 +39,7 @@ Done when the Guarantees from the design that don't need real data each have a p
    random event sequences).
 
 5. **Planner.** `plan(specs, catalog, state) -> Plan`: for every (Dataset, Step, Grid), the
-   fingerprint it should have against the one recorded, and the reason (`diff`). Plans are
-   values that print and serialise.
+   expected fingerprint, the recorded one, and their `diff`. A Plan prints and serialises.
    Test first (hypothesis over generated catalogs and states): a plan applied then replanned is
    empty; no Record whose fingerprint matches is ever planned; a revised Granule plans exactly
    the Records whose Step inputs include it, on every Grid.

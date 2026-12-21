@@ -4,7 +4,7 @@ Goal: Grids as flat cell lists, footprint-mean weights as sparse matrices keyed 
 hash, and along-track binning behind the same interface. Reproduces legacy mapping numerically.
 
 Done when: the golden fixture input mapped with the new weights matches the golden output within
-a physical tolerance (mm of SSH, agreed before the test is written, not tuned to pass), and the
+a physical tolerance in mm of SSH, agreed before the test is written, and the
 llc binary writer reproduces a legacy llc90 binary byte for byte.
 
 ## Steps
@@ -15,7 +15,7 @@ llc binary writer reproduces a legacy llc90 binary byte for byte.
    wet cell flips.
 
 2. **llc layout and binary writer.** Flat-to-compact ordering for llc90/270/540, big-endian
-   `>f4` writer. This is the `ecco-v4-py` replacement check from the baseline.
+   `>f4` writer.
    Test first: a legacy llc90 binary from ECCO-obs-pipeline is reproduced byte for byte from its
    netCDF. If this fails and can't be fixed cheaply, stop and reconsider `ecco-v4-py`.
 
@@ -28,8 +28,8 @@ llc binary writer reproduces a legacy llc90 binary byte for byte.
    Test first: a constant field maps to that constant on every covered wet cell; rows sum to 1;
    applying to the golden input matches the golden output within tolerance.
 
-5. **Along-track binning.** Point-to-cell nearest binning per Granule (ECCO-obs-pipeline ADR
-   0002, carried over in 00), returning the same result type as weighted mapping.
+5. **Along-track binning.** Nearest-cell binning per Granule (ADR 0003), returning the same
+   result type as weighted mapping.
    Test first: points in one cell average; points outside the Grid are dropped and counted.
 
 ## Out of scope

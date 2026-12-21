@@ -7,10 +7,9 @@ pure functions, declared units, hard quality checks, and the reference-output te
 
 ## Open question: which Dataset first
 
-The redesign names AVHRR OI SST. The only golden fixture that exists is
-NASA_SSH_REF_SIMPLE_GRID_V11 on llc90, also a daily gridded L4 product on CMR. Starting with it
-means the reference-output test has an oracle on day one; starting with AVHRR means making a new
-reference from the legacy pipeline first. Decide before this plan is detailed.
+The redesign names AVHRR OI SST. The only golden fixture is NASA_SSH_REF_SIMPLE_GRID_V11 on
+llc90, also a daily gridded L4 product on CMR. Starting with it gives the reference-output test
+an oracle on day one; AVHRR needs a new reference from the legacy pipeline first.
 
 ## Steps (provisional)
 
