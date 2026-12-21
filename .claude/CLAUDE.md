@@ -29,8 +29,8 @@ added one at a time, each agreed first.
 
 ## Docs
 
-Update the docs a change invalidates, including `CHANGELOG.md` under `[Unreleased]`: the
-symptom an operator sees and the bolded action they must take, in one or two lines. A decision
+Update the docs a change invalidates, including `CHANGELOG.md` under `[Unreleased]`: what
+changed, in one or two lines, with any action an operator must take in bold. A decision
 whose obvious alternative was rejected for a non-obvious reason gets an ADR; ADRs are
 append-only.
 
