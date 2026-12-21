@@ -5,3 +5,5 @@ Notable changes to ECCO-obs-processing. Versions follow [Semantic Versioning](ht
 ## [Unreleased]
 
 - `ecco-obs --version` installs and runs; no processing commands yet.
+- Core types for Granules, Steps, and Step inputs; fingerprints that name the component that
+  changed; spec fields must each be marked numeric or descriptive.

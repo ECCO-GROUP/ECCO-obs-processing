@@ -4,7 +4,7 @@ Goal: the planner, database, and apply loop, proven against fake Granules and a 
 No network, no real data, no regridding.
 
 Decisions this implements: ADR 0001 (fingerprints), ADR 0002 (SQLite event log), one task per
-(Dataset, Step) on a process pool with the parent as the only database writer.
+(Dataset, Step) in its own process with the parent as the only database writer.
 
 Done when the Guarantees from the design that don't need real data each have a passing test:
 
@@ -12,9 +12,11 @@ Done when the Guarantees from the design that don't need real data each have a p
 - A config change that doesn't affect a stage's numbers doesn't change that stage's fingerprints.
 - A run killed at any point, then rerun, ends in the same state as a run that was never killed.
 
+Delivered as three PRs: 01a (steps 1 to 3), 01b (step 4), 01c (steps 5 to 9).
+
 ## Steps
 
-1. **Domain types.** Frozen dataclasses or pydantic models in `ecco_obs/model.py`: `Granule`
+1. **Domain types.** Frozen dataclasses in `ecco_obs/model.py`: `Granule`
    (provider, collection, id, revision, revision trust, coverage, url, checksum), `Step` (a day
    or month with UTC bounds and a center), `Selector`, `Role`, `StepInputsEntry`, `StepInputs`.
    Test first: Step arithmetic (leap years, month bounds, midpoint of February), equality and
@@ -31,9 +33,10 @@ Done when the Guarantees from the design that don't need real data each have a p
    leaves the numeric projection identical.
 
 4. **Database schema and migrations.** SQLAlchemy Core tables `event`, `granule`, `record`,
-   `export`, `run`, `worker_heartbeat`; Alembic initialised with the first migration. One module,
-   `ecco_obs/state.py`, exposes plain functions (`record_built`, `record_failed`,
-   `stale_records`, `events_for`); nothing else imports SQLAlchemy.
+   `run`; Alembic initialised with the first migration. One module, `ecco_obs/state.py`, exposes
+   plain functions (`record_built`, `record_failed`, `stale_records`, `events_for`); nothing else
+   imports SQLAlchemy. `export` enters with 04 and worker heartbeats with 08, each as its own
+   migration.
    Test first: migrating an empty file to head and back down; each function against a temp DB;
    replaying the event log from empty reproduces the current-state tables (hypothesis over
    random event sequences).
@@ -44,26 +47,37 @@ Done when the Guarantees from the design that don't need real data each have a p
    empty; no Record whose fingerprint matches is ever planned; a revised Granule plans exactly
    the Records whose Step inputs include it, on every Grid.
 
-6. **Run-size hold.** A plan over a configured threshold (per Dataset count or share of store)
-   is saved, reported, and not applied unattended; `apply --plan <id>` applies it by hand.
-   Test first: threshold boundaries, and that a held plan leaves state untouched.
+6. **Run-size hold.** The hold guards against a fingerprint bug turning a routine run into a full
+   reprocess, so it counts only rebuilds (Records whose recorded fingerprint no longer matches),
+   not first builds. A plan over a threshold (rebuilds per Dataset, or share of a Dataset's
+   Records; settings, placeholder defaults 500 and 10%) is saved, reported, and not applied
+   unattended. `apply --plan <id>` replans and refuses if the result differs from the saved plan.
+   Test first: threshold boundaries, first builds never held, and that a held plan leaves state
+   untouched.
 
-7. **Apply loop.** Lock file with PID and run ID; tasks grouped by (Dataset, Step); a
-   `ProcessPoolExecutor` with per-task timeout; workers write chunks via temp file and rename and
-   return results; the parent records events only after the rename. Failure classes (provider,
-   data, code), retry with backoff, quarantine after N failures, Dataset stop when a failure share
-   is exceeded in one run. The build task is an injected function; tests use a fake that writes a
-   small array.
+7. **Apply loop.** Lock file with PID and run ID; one task per (Dataset, Step), each in its own
+   `multiprocessing` process (`spawn` start method), at most N at once. The parent waits on the
+   result pipes and kills any process past its deadline, so a hang or `SIGKILL` costs one task,
+   not the pool. Workers write chunks via temp file and rename and return results; the parent
+   records events only after the rename. Failure classes (provider, data, code). Retry and
+   quarantine are keyed by (Dataset, Step): no retry within a run; a failed task is skipped until
+   its backoff (base delay times 2^(n-1)) passes; quarantined after N failures; a fingerprint
+   change clears the quarantine. A Dataset is stopped for the rest of the run when at least 20
+   tasks were attempted and half or more failed, recorded as a `stopped` event. The build task is
+   an injected function; tests use a fake that writes a small array.
    Test first: two concurrent runs, one refused; a task that raises each failure class; a task
-   that hangs is timed out and recorded failed; a task killed by `SIGKILL` is recorded failed.
+   that hangs is timed out and recorded failed; a task killed by `SIGKILL` is recorded failed and
+   its siblings still finish.
 
-8. **Crash tests.** A harness that kills apply at each recorded checkpoint (before rename, after
-   rename before event, mid-batch), reruns, and compares DB and store with a clean run.
+8. **Crash tests.** A harness that runs apply in a subprocess and exits it with `os._exit` at each
+   named checkpoint (before rename, after rename before event, mid-batch), reruns, and compares DB
+   and store with a clean run.
 
-9. **CLI.** `ecco-obs plan`, `ecco-obs apply`, `ecco-obs status` (plain text, no watch mode
-   yet), against a DB path from settings. Settings via pydantic-settings and an example file.
+9. **CLI.** `ecco-obs db upgrade` and `ecco-obs status` (plain text, no watch mode yet), against a
+   DB path from settings. Settings via pydantic-settings and an example file. `plan` and `apply`
+   get CLI wiring in 05, when there is a real catalog and spec to read.
 
 ## Out of scope
 
 Real adapters (02), real mapping (03), the Zarr store (04; tests use a directory of `.npy`
-chunks behind the same write interface), monitoring beyond `status`.
+chunks behind the same write interface), monitoring beyond `status`, worker heartbeats (08).

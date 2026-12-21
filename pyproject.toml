@@ -4,13 +4,16 @@ version = "0.1.0"
 description = "ECCO observation processing"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = [
+    "pydantic>=2.14.4",
+]
 
 [project.scripts]
 ecco-obs = "ecco_obs.cli:main"
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.177.1",
     "mypy",
     "netcdf4>=1.7.6",
     "pre-commit",
