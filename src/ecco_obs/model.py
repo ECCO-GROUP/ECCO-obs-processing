@@ -27,6 +27,15 @@ def _is_utc(value: datetime) -> bool:
     return value.utcoffset() == timedelta(0)
 
 
+@dataclass(frozen=True, order=True)
+class GranuleKey:
+    """A Granule's identity across revisions."""
+
+    provider: str
+    collection: str
+    id: str
+
+
 @dataclass(frozen=True)
 class Granule:
     """One file a provider serves, at one revision."""
@@ -46,6 +55,11 @@ class Granule:
             raise ValueError(f"Granule {self.id}: coverage must be UTC")
         if self.coverage_end < self.coverage_start:
             raise ValueError(f"Granule {self.id}: coverage ends before it starts")
+
+    @property
+    def key(self) -> GranuleKey:
+        """Identity without the revision."""
+        return GranuleKey(self.provider, self.collection, self.id)
 
 
 @dataclass(frozen=True, order=True)
@@ -115,3 +129,20 @@ class StepInputs:
 
     step: Step
     entries: frozenset[StepInputsEntry]
+
+
+@dataclass(frozen=True, order=True)
+class RecordKey:
+    """One Dataset's data on one Grid for one Step."""
+
+    dataset: str
+    step: Step
+    grid: str
+
+
+class FailureClass(StrEnum):
+    """Why a build failed, which decides how it is retried and reported."""
+
+    PROVIDER = "provider"
+    DATA = "data"
+    CODE = "code"

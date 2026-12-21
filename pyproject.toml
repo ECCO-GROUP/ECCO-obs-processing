@@ -5,7 +5,9 @@ description = "ECCO observation processing"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.20.1",
     "pydantic>=2.14.4",
+    "sqlalchemy>=2.1.10",
 ]
 
 [project.scripts]
@@ -54,6 +56,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D"]  # a test's name is its description
+"src/ecco_obs/migrations/versions/*" = ["D103"]  # upgrade and downgrade, in every file
 
 [tool.ruff.lint.isort]
 known-first-party = ["ecco_obs"]
@@ -68,7 +71,8 @@ addopts = [
     "--strict-config",
     "-p", "pytester",
     "-m", "not live",
-    "--cov=ecco_obs",
+    # A path, not the package name: Alembic loads migrations/env.py as a bare module.
+    "--cov=src/ecco_obs",
     "--cov-branch",
     "--cov-report=term-missing:skip-covered",
 ]

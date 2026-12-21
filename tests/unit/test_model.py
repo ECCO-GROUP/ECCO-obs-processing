@@ -7,6 +7,7 @@ import pytest
 from ecco_obs.model import (
     Cadence,
     Granule,
+    GranuleKey,
     RevisionTrust,
     Role,
     Selector,
@@ -153,3 +154,9 @@ class TestStepInputs:
         entry = StepInputsEntry(granule(revision="1"), Selector(), Role("main"))
         revised = StepInputsEntry(granule(revision="2"), Selector(), Role("main"))
         assert StepInputs(step, frozenset([entry])) != StepInputs(step, frozenset([revised]))
+
+
+def test_granule_key_ignores_revision() -> None:
+    assert (
+        granule(revision="1").key == granule(revision="2").key == GranuleKey("podaac", "C1", "g1")
+    )
