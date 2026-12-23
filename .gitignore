@@ -6,6 +6,8 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 .coverage
+.coverage-data/
 coverage.xml
 htmlcov/
 dist/
+ecco-obs.toml

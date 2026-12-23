@@ -110,6 +110,11 @@ class TestRuns:
         state.finish_run(db, run_id, "ok")
         assert state.get_run(db, run_id) == state.Run(run_id, T0, T0 + timedelta(minutes=1), "ok")
 
+    def test_latest_runs_first(self, db: Db) -> None:
+        first, second = state.start_run(db), state.start_run(db)
+        assert [r.id for r in state.runs(db)] == [second, first]
+        assert [r.id for r in state.runs(db, limit=1)] == [second]
+
     def test_unknown_run(self, db: Db) -> None:
         with pytest.raises(KeyError):
             state.get_run(db, "nope")
@@ -250,6 +255,32 @@ class TestRecords:
         assert state.records(db)[monthly].fingerprint == FP_A
         assert state.records(db)[daily].fingerprint == FP_B
 
+    def test_started_withdraws_the_promise_but_keeps_what_was_built(self, db: Db, run: str) -> None:
+        state.record_built(db, run, KEY, FP_A)
+        state.record_started(db, run, KEY, FP_B)
+        rec = state.records(db)[KEY]
+        assert (rec.status, rec.fingerprint, rec.built) == (RecordStatus.BUILDING, FP_B, FP_A)
+        state.record_built(db, run, KEY, FP_B)
+        assert state.records(db)[KEY].built == FP_B
+
+    def test_one_record_by_key(self, db: Db, run: str) -> None:
+        assert state.record(db, KEY) is None
+        state.record_built(db, run, KEY, FP_A)
+        rec = state.record(db, KEY)
+        assert rec == state.records(db)[KEY]
+        assert rec is not None
+        assert rec.updated_at == T0 + timedelta(minutes=1)
+
+    def test_counts_by_dataset_grid_and_status(self, db: Db, run: str) -> None:
+        other_day = replace(KEY, step=Step.day(date(2024, 3, 6)))
+        state.record_built(db, run, KEY, FP_A)
+        state.record_failed(db, run, other_day, FP_A, FailureClass.DATA, "x")
+        state.record_built(db, run, replace(KEY, grid="TPOSE"), FP_A)
+        assert state.record_counts(db) == {
+            ("NASA_SSH", "ECCO_llc90"): {RecordStatus.BUILT: 1, RecordStatus.FAILED: 1},
+            ("NASA_SSH", "TPOSE"): {RecordStatus.BUILT: 1},
+        }
+
     def test_events_for_a_record(self, db: Db, run: str) -> None:
         state.record_failed(db, run, KEY, FP_A, FailureClass.CODE, "bug")
         state.record_built(db, run, KEY, FP_A)
@@ -258,6 +289,21 @@ class TestRecords:
         assert [e.kind for e in events] == [EventKind.FAILED, EventKind.BUILT]
         assert events[0].detail["failure_class"] == "code"
         assert events[1].detail["fingerprint"] == FP_A.components
+
+
+class TestDatasets:
+    def test_stopped_is_logged_and_changes_no_record(self, db: Db, run: str) -> None:
+        state.record_built(db, run, KEY, FP_A)
+        before = state.records(db)
+        state.dataset_stopped(db, run, "NASA_SSH", "20 of 20 tasks failed", {"failed": 20})
+        (event,) = state.events_for(db, "NASA_SSH")
+        assert (event.kind, event.subject, event.reason) == (
+            EventKind.STOPPED,
+            "NASA_SSH",
+            "20 of 20 tasks failed",
+        )
+        assert event.detail == {"failed": 20}
+        assert state.records(db) == before
 
 
 # Replay: the current-state tables must be a function of the event log alone (ADR 0002).
@@ -280,10 +326,12 @@ operations = st.lists(
         st.tuples(st.just("listed"), granules),
         st.tuples(st.just("withdrawn"), granules),
         st.tuples(st.just("built"), record_keys, fingerprints),
+        st.tuples(st.just("started"), record_keys, fingerprints),
         st.tuples(st.just("failed"), record_keys, fingerprints, st.sampled_from(FailureClass)),
         st.tuples(st.just("waiting"), record_keys, fingerprints),
         st.tuples(st.just("no_data"), record_keys, fingerprints),
         st.tuples(st.just("quarantined"), record_keys),
+        st.tuples(st.just("stopped"), st.sampled_from(["A", "B"])),
     ),
     max_size=40,
 )
@@ -298,6 +346,8 @@ def apply_operation(db: Db, run: str, op: tuple[object, ...]) -> None:
                 state.granule_withdrawn(db, run, g.key, "gone")
         case ("built", RecordKey() as k, Fingerprint() as fp):
             state.record_built(db, run, k, fp)
+        case ("started", RecordKey() as k, Fingerprint() as fp):
+            state.record_started(db, run, k, fp)
         case ("failed", RecordKey() as k, Fingerprint() as fp, FailureClass() as fc):
             state.record_failed(db, run, k, fp, fc, "x")
         case ("waiting", RecordKey() as k, Fingerprint() as fp):
@@ -308,6 +358,8 @@ def apply_operation(db: Db, run: str, op: tuple[object, ...]) -> None:
             current = state.records(db).get(k)
             if current is not None and current.status is RecordStatus.FAILED:
                 state.record_quarantined(db, run, k, "x")
+        case ("stopped", str() as dataset):
+            state.dataset_stopped(db, run, dataset, "x", {})
         case _:  # pragma: no cover  # every generated operation matches a case above
             raise AssertionError(op)
 

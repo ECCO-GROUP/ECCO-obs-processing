@@ -52,27 +52,32 @@ Delivered as three PRs: 01a (steps 1 to 3), 01b (step 4), 01c (steps 5 to 9).
    reprocess, so it counts only rebuilds (Records whose recorded fingerprint no longer matches),
    not first builds. A plan over a threshold (rebuilds per Dataset, or share of a Dataset's
    Records; settings, placeholder defaults 500 and 10%) is saved, reported, and not applied
-   unattended. `apply --plan <id>` replans and refuses if the result differs from the saved plan.
-   Test first: threshold boundaries, first builds never held, and that a held plan leaves state
-   untouched.
+   unattended. Applying a saved plan replans and refuses if its rebuilds differ from the saved
+   ones; first builds listed since the hold go ahead, since they were never what was held. The
+   `apply --plan <id>` flag arrives with the CLI wiring in 05.
+   Test first: threshold boundaries, first builds never held, that a held plan leaves state
+   untouched, and that an approval survives new first builds but not changed rebuilds.
 
 7. **Apply loop.** Lock file with PID and run ID; one task per (Dataset, Step), each in its own
    `multiprocessing` process (`spawn` start method), at most N at once. The parent waits on the
    result pipes and kills any process past its deadline, so a hang or `SIGKILL` costs one task,
    not the pool. Workers write chunks via temp file and rename and return results; the parent
    records events only after the rename. Failure classes (provider, data, code). Retry and
-   quarantine are keyed by (Dataset, Step): no retry within a run; a failed task is skipped until
-   its backoff (base delay times 2^(n-1)) passes; quarantined after N failures; a fingerprint
-   change clears the quarantine. A Dataset is stopped for the rest of the run when at least 20
+   quarantine are keyed by (Dataset, Step): no retry within a run; a failed task is retried on
+   the next run; quarantined after N consecutive failures; a fingerprint change clears the
+   quarantine. There is no backoff between runs, because at a weekly cadence any delay shorter
+   than a week does nothing. A Dataset is stopped for the rest of the run when at least 20
    tasks were attempted and half or more failed, recorded as a `stopped` event. The build task is
    an injected function; tests use a fake that writes a small array.
    Test first: two concurrent runs, one refused; a task that raises each failure class; a task
    that hangs is timed out and recorded failed; a task killed by `SIGKILL` is recorded failed and
    its siblings still finish.
 
-8. **Crash tests.** A harness that runs apply in a subprocess and exits it with `os._exit` at each
-   named checkpoint (before rename, after rename before event, mid-batch), reruns, and compares DB
-   and store with a clean run.
+8. **Crash tests.** A harness that runs apply in a subprocess and kills it and its workers with
+   `SIGKILL` at each named checkpoint (before rename, after rename, before event, after event),
+   on a Record in the middle of the batch, from an empty database and from a rebuild; reruns,
+   and compares DB and store with a clean run. The rebuild case needs a `started` event before
+   the chunk is replaced (ADR 0006).
 
 9. **CLI.** `ecco-obs db upgrade` and `ecco-obs status` (plain text, no watch mode yet), against a
    DB path from settings. Settings via pydantic-settings and an example file. `plan` and `apply`
