@@ -70,8 +70,14 @@ def discover(
     specs: Sequence[DiscoverySpec],
     adapters: Mapping[str, Adapter],
     probe: Probe,
+    *,
+    max_withdrawal_share: float,
 ) -> Discovery:
-    """List every collection the specs read, record what changed, and return the catalog."""
+    """List every collection the specs read, record what changed, and return the catalog.
+
+    A complete listing that would withdraw more than `max_withdrawal_share` of a collection's
+    Granules is held as incomplete, since a changed page layout or a mass rename looks the same.
+    """
     refs = sorted({ref for spec in specs for ref in spec.collections})
     for ref in refs:
         if ref.provider not in adapters:
@@ -82,7 +88,8 @@ def discover(
     for ref in refs:
         listing = adapters[ref.provider].list(ref.collection)
         if isinstance(listing, CompleteListing):
-            outcome = _Collection(db, run_id, ref, known, probe).reconcile(listing)
+            collection = _Collection(db, run_id, ref, known, probe, max_withdrawal_share)
+            outcome = collection.reconcile(listing)
         else:
             outcome = listing
         if isinstance(outcome, IncompleteListing):
@@ -125,6 +132,7 @@ class _Collection:
     ref: CollectionRef
     known: Mapping[GranuleKey, GranuleState]
     probe: Probe
+    max_withdrawal_share: float
 
     def reconcile(self, listing: CompleteListing) -> list[Granule] | IncompleteListing:
         active = {
@@ -136,6 +144,13 @@ class _Collection:
         resolved = self._resolve(listing, active)
         if isinstance(resolved, IncompleteListing):
             return resolved
+        # Counted before probing, so a rename that a probe would show to be a move still counts.
+        losing = len(active.keys() - {r.key for r in resolved})
+        if active and losing / len(active) > self.max_withdrawal_share:
+            return IncompleteListing(
+                f"would withdraw {losing} of {len(active)} Granules, "
+                f"more than {self.max_withdrawal_share:.0%}"
+            )
         current: dict[GranuleKey, tuple[Granule, Listed]] = {}
         new: list[tuple[Granule, Listed]] = []
         failed: list[tuple[_Resolved, _Failed]] = []

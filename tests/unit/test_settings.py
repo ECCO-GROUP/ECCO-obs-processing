@@ -19,6 +19,7 @@ def test_the_example_file_loads(monkeypatch: pytest.MonkeyPatch) -> None:
     cfg = load(REPO / "ecco-obs.example.toml")
     assert cfg.db_path.is_absolute()
     assert (cfg.max_rebuilds, cfg.max_rebuild_share) == (500, 0.10)
+    assert cfg.max_withdrawal_share == 0.05
 
 
 def test_relative_paths_are_relative_to_the_file(tmp_path: Path) -> None:

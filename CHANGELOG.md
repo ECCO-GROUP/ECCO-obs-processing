@@ -16,3 +16,5 @@ Notable changes to ECCO-obs-processing. Versions follow [Semantic Versioning](ht
   **Copy `ecco-obs.example.toml` to `ecco-obs.toml` and set its paths.**
 - `ecco-obs status` lists Records built from a Granule the provider has since withdrawn.
   **Run `ecco-obs db upgrade`.**
+- A provider listing that would withdraw more than `max_withdrawal_share` of a collection is
+  held as incomplete; the default is 5%.

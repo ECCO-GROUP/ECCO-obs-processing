@@ -95,9 +95,17 @@ def run_discovery(
     listings: Mapping[str, Listing],
     probe: FakeProbe | None = None,
     specs: Sequence[DiscoverySpec] = (Spec("SSH"),),
+    max_withdrawal_share: float = 1.0,
 ) -> Discovery:
     adapter = FakeAdapter(listings)
-    return discover(db, state.start_run(db), specs, {"podaac": adapter}, probe or FakeProbe({}))
+    return discover(
+        db,
+        state.start_run(db),
+        specs,
+        {"podaac": adapter},
+        probe or FakeProbe({}),
+        max_withdrawal_share=max_withdrawal_share,
+    )
 
 
 def complete(*entries: ListingEntry) -> CompleteListing:
@@ -168,7 +176,14 @@ class TestListing:
     def test_two_specs_on_one_collection_make_one_list_call(self, db: Db) -> None:
         adapter = FakeAdapter({"C1": complete(strong("a.nc", "md5:aa"))})
         specs = [Spec("SSH"), Spec("SSH_copy")]
-        found = discover(db, state.start_run(db), specs, {"podaac": adapter}, FakeProbe({}))
+        found = discover(
+            db,
+            state.start_run(db),
+            specs,
+            {"podaac": adapter},
+            FakeProbe({}),
+            max_withdrawal_share=1.0,
+        )
         assert adapter.calls == ["C1"]
         assert ids(found, "SSH") == ids(found, "SSH_copy") == ["a.nc"]
 
@@ -268,6 +283,54 @@ class TestWithdrawal:
         run_discovery(db, {"C1": complete()})
         run_discovery(db, {"C1": complete()})
         assert kinds(db, "a.nc") == [EventKind.SEEN, EventKind.WITHDRAWN]
+
+
+class TestWithdrawalGuard:
+    TEN = tuple(strong(f"g{i}.nc", f"md5:{i:02x}", i) for i in range(10))
+
+    def test_withdrawing_up_to_the_share_goes_ahead(self, db: Db) -> None:
+        run_discovery(db, {"C1": complete(*self.TEN)})
+        found = run_discovery(db, {"C1": complete(*self.TEN[2:])}, max_withdrawal_share=0.2)
+        assert len(found.catalog["SSH"]) == 8
+        assert kinds(db, "g0.nc") == [EventKind.SEEN, EventKind.WITHDRAWN]
+
+    def test_withdrawing_more_than_the_share_is_held(self, db: Db) -> None:
+        run_discovery(db, {"C1": complete(*self.TEN)})
+        found = run_discovery(db, {"C1": complete(*self.TEN[3:])}, max_withdrawal_share=0.2)
+        assert found.catalog == {}
+        assert found.incomplete == {
+            "SSH": ["podaac C1: would withdraw 3 of 10 Granules, more than 20%"]
+        }
+        (event,) = state.events_for(db, "SSH")
+        assert event.kind is EventKind.INCOMPLETE
+        assert not any(s.withdrawn for s in state.granules(db).values())
+
+    def test_a_held_listing_probes_and_records_nothing(self, db: Db) -> None:
+        run_discovery(db, {"C1": complete(*self.TEN)})
+        before = state.granules(db)
+        renamed = [weak(f"new{i}.nc") for i in range(10)]
+        probe = FakeProbe({})
+        found = run_discovery(db, {"C1": complete(*renamed)}, probe, max_withdrawal_share=0.5)
+        assert "would withdraw 10 of 10" in found.incomplete["SSH"][0]
+        assert probe.calls == []
+        assert state.granules(db) == before
+
+    def test_a_zero_share_holds_any_withdrawal(self, db: Db) -> None:
+        run_discovery(db, {"C1": complete(*self.TEN)})
+        found = run_discovery(db, {"C1": complete(*self.TEN[1:])}, max_withdrawal_share=0.0)
+        assert "would withdraw 1 of 10" in found.incomplete["SSH"][0]
+        assert run_discovery(db, {"C1": complete(*self.TEN[1:], self.TEN[0])}).incomplete == {}
+
+    def test_an_empty_collection_has_nothing_to_guard(self, db: Db) -> None:
+        found = run_discovery(db, {"C1": complete(*self.TEN)}, max_withdrawal_share=0.0)
+        assert len(found.catalog["SSH"]) == 10
+
+    def test_withdrawn_granules_do_not_count(self, db: Db) -> None:
+        run_discovery(db, {"C1": complete(*self.TEN)})
+        run_discovery(db, {"C1": complete(*self.TEN[1:])})
+        # 1 of the 9 still listed is lost; the one already withdrawn is not counted again.
+        found = run_discovery(db, {"C1": complete(*self.TEN[2:])}, max_withdrawal_share=1 / 9)
+        assert found.incomplete == {}
 
 
 class TestMoves:

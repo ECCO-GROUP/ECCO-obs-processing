@@ -17,6 +17,10 @@ task_timeout = "PT2H"
 max_rebuilds = 500
 max_rebuild_share = 0.10
 
+# A complete listing that would withdraw more than this share of a collection's Granules is
+# treated as incomplete: a changed page layout or a mass rename looks the same. Placeholder.
+max_withdrawal_share = 0.05
+
 # A failed (Dataset, Step) is retried on the next run, and quarantined after max_failures
 # consecutive failures at one fingerprint.
 max_failures = 5

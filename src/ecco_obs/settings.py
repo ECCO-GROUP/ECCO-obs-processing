@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     task_timeout: timedelta = timedelta(hours=2)
     max_rebuilds: int = Field(default=500, ge=0)
     max_rebuild_share: float = Field(default=0.10, ge=0, le=1)
+    max_withdrawal_share: float = Field(default=0.05, ge=0, le=1)
     max_failures: int = Field(default=5, ge=1)
     stop_min_tasks: int = Field(default=20, ge=1)
     stop_share: float = Field(default=0.5, gt=0, le=1)

@@ -44,8 +44,10 @@ The `plan` and `apply` commands stay in 05, as 01 set out.
    call; the move, rename, and failed-probe cases listed under step 5.
 
 3. **Withdrawal guard.** A complete listing that would withdraw more than a share of a
-   collection's Granules (setting, placeholder default) is treated as incomplete and reported,
-   before anything is probed, since a changed page layout or a mass rename looks the same.
+   collection's Granules (`max_withdrawal_share`, placeholder default 5%) is treated as
+   incomplete and reported, before anything is probed, since a changed page layout or a mass
+   rename looks the same. Names that a probe would show to be moves still count, so a mass
+   rename is held rather than downloaded.
    Approval arrives with the CLI in 05.
    Test first: threshold boundaries; a guarded listing withdraws and downloads nothing.
 
