@@ -20,6 +20,7 @@ def test_the_example_file_loads(monkeypatch: pytest.MonkeyPatch) -> None:
     assert cfg.db_path.is_absolute()
     assert (cfg.max_rebuilds, cfg.max_rebuild_share) == (500, 0.10)
     assert cfg.max_withdrawal_share == 0.05
+    assert cfg.cache_dir.is_absolute()
 
 
 def test_relative_paths_are_relative_to_the_file(tmp_path: Path) -> None:
@@ -31,6 +32,7 @@ def test_relative_paths_are_relative_to_the_file(tmp_path: Path) -> None:
     assert cfg.db_path == tmp_path / "state.db"
     assert cfg.store_dir == Path("/data/store")
     assert cfg.plans_dir == tmp_path / "plans"
+    assert cfg.cache_dir == tmp_path / "cache"
 
 
 def test_environment_overrides_the_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -64,3 +66,11 @@ def test_lock_sits_beside_the_database(tmp_path: Path) -> None:
     cfg = Settings(db_path=tmp_path / "state.db", store_dir=tmp_path, plans_dir=tmp_path)
     assert cfg.lock_path == tmp_path / "state.db.lock"
     assert cfg.task_timeout == timedelta(hours=2)
+
+
+def test_download_timeout_reads_iso_8601(tmp_path: Path) -> None:
+    path = write(
+        tmp_path / "c.toml",
+        'db_path = "a"\nstore_dir = "b"\nplans_dir = "c"\ndownload_timeout = "PT30S"\n',
+    )
+    assert load(path).download_timeout == timedelta(seconds=30)

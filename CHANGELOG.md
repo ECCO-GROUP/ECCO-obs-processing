@@ -18,3 +18,5 @@ Notable changes to ECCO-obs-processing. Versions follow [Semantic Versioning](ht
   **Run `ecco-obs db upgrade`.**
 - A provider listing that would withdraw more than `max_withdrawal_share` of a collection is
   held as incomplete; the default is 5%.
+- Granules are downloaded to `cache_dir` with Earthdata logins from `~/.netrc`, verified
+  against any published checksum and size. **Add your Earthdata login to `~/.netrc`.**

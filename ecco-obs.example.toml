@@ -6,11 +6,15 @@ db_path = "state/ecco-obs.db"
 store_dir = "store"
 # Plans held by a run-size limit, kept for `apply --plan <run id>`.
 plans_dir = "state/plans"
+# Downloaded Granules, kept until built. Can be large.
+cache_dir = "cache"
 
 # Builds at once, each in its own process.
 workers = 4
 # A build running longer than this is killed and recorded failed.
 task_timeout = "PT2H"
+# A download with no data for this long is a provider failure, retried next run.
+download_timeout = "PT5M"
 
 # A plan rebuilding more Records than either limit, for any one Dataset, is held for approval.
 # Placeholders until shadow running shows the size of a routine run.

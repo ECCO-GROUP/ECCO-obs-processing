@@ -96,6 +96,7 @@ def settings(tmp: Path, **changes: object) -> Settings:
         "db_path": tmp / "state.db",
         "store_dir": tmp / "store",
         "plans_dir": tmp / "plans",
+        "cache_dir": tmp / "cache",
         "workers": 2,
         "task_timeout": timedelta(seconds=30),
         # Fake Datasets are a few Records, so any rebuild is a large share; tests of the

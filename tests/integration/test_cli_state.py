@@ -15,7 +15,7 @@ from tests.fakes import START, FailOn, FakeSpec, daily_granules
 def config(tmp_path: Path) -> Path:
     path = tmp_path / "ecco-obs.toml"
     path.write_text(
-        'db_path = "state.db"\nstore_dir = "store"\nplans_dir = "plans"\nworkers = 2\n'
+        'db_path = "state.db"\nstore_dir = "store"\nplans_dir = "plans"\ncache_dir = "cache"\nworkers = 2\n'
         "max_rebuild_share = 1.0\n"
     )
     return path

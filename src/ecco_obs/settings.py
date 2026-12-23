@@ -30,8 +30,10 @@ class Settings(BaseSettings):
     db_path: Path
     store_dir: Path
     plans_dir: Path
+    cache_dir: Path = Path("cache")
     workers: int = Field(default=4, ge=1)
     task_timeout: timedelta = timedelta(hours=2)
+    download_timeout: timedelta = timedelta(minutes=5)
     max_rebuilds: int = Field(default=500, ge=0)
     max_rebuild_share: float = Field(default=0.10, ge=0, le=1)
     max_withdrawal_share: float = Field(default=0.05, ge=0, le=1)
@@ -74,7 +76,7 @@ def load(path: Path | None = None) -> Settings:
         loaded.model_dump()
         | {
             name: base / value
-            for name in ("db_path", "store_dir", "plans_dir")
+            for name in ("db_path", "store_dir", "plans_dir", "cache_dir")
             if not (value := getattr(loaded, name)).is_absolute()
         }
     )

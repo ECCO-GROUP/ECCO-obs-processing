@@ -51,13 +51,15 @@ The `plan` and `apply` commands stay in 05, as 01 set out.
    Approval arrives with the CLI in 05.
    Test first: threshold boundaries; a guarded listing withdraws and downloads nothing.
 
-4. **Downloads.** httpx with Earthdata credentials from `.netrc` (auth kept across the redirect
-   to `urs.earthdata.nasa.gov`), timeouts, streaming to a temp file, checksum and size
-   verification where published, rename into a cache directory keyed by Granule id and
-   revision. Files stay cached until built; eviction is out of scope. Settings: `cache_dir`,
-   download timeout.
-   Test first: checksum or size mismatch is a data failure; timeout and 5xx are provider
-   failures; a second request for the same revision is served from cache.
+4. **Downloads.** httpx with Earthdata credentials from `.netrc`. Redirects are followed by
+   hand so a login goes only to its own host and only over HTTPS; the data host's session
+   cookie is kept for the run. Timeouts, streaming to a temp file, checksum and size
+   verification where published, rename into a cache directory keyed by Granule identity and
+   revision. Files stay cached until built; eviction is out of scope. Settings: `cache_dir`
+   (default `cache` beside the settings file), `download_timeout`.
+   Test first: checksum or size mismatch is a data failure; timeout, error statuses, and a
+   connection dropped mid-file are provider failures; a refused login names `.netrc`; a
+   second request for the same revision is served from cache.
 
 5. **Probe.** A new entry without a checksum or coverage, or a known one whose modified time or
    size changed, is downloaded, checksummed, and dated from the file's own metadata (ACDD
