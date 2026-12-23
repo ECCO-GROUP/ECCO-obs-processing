@@ -6,7 +6,9 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "alembic>=1.20.1",
+    "numpy>=2.5.5",
     "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
     "sqlalchemy>=2.1.10",
 ]
 
@@ -83,6 +85,15 @@ markers = [
 ]
 xfail_strict = true
 filterwarnings = ["error"]
+
+[tool.coverage.run]
+source = ["src/ecco_obs"]
+# Build workers are spawned processes; without these, code that runs only in a worker goes
+# unmeasured, and the child's data cannot be combined with the parent's branch data.
+branch = true
+concurrency = ["multiprocessing", "thread"]
+# Each worker writes its own data file until pytest-cov merges them; keep them out of the root.
+data_file = ".coverage-data/.coverage"
 
 [tool.coverage.report]
 fail_under = 100

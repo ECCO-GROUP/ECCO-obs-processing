@@ -1,0 +1,27 @@
+# ecco-obs settings. Copy to ecco-obs.toml, or point ECCO_OBS_CONFIG at your copy. Any key can
+# be overridden by an environment variable named ECCO_OBS_ and the key in capitals.
+# Relative paths are relative to this file.
+
+db_path = "state/ecco-obs.db"
+store_dir = "store"
+# Plans held by a run-size limit, kept for `apply --plan <run id>`.
+plans_dir = "state/plans"
+
+# Builds at once, each in its own process.
+workers = 4
+# A build running longer than this is killed and recorded failed.
+task_timeout = "PT2H"
+
+# A plan rebuilding more Records than either limit, for any one Dataset, is held for approval.
+# Placeholders until shadow running shows the size of a routine run.
+max_rebuilds = 500
+max_rebuild_share = 0.10
+
+# A failed (Dataset, Step) is retried on the next run, and quarantined after max_failures
+# consecutive failures at one fingerprint.
+max_failures = 5
+
+# A Dataset is stopped for the rest of a run once it has had stop_min_tasks attempts and at
+# least stop_share of them failed.
+stop_min_tasks = 20
+stop_share = 0.5

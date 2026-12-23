@@ -146,3 +146,11 @@ class FailureClass(StrEnum):
     PROVIDER = "provider"
     DATA = "data"
     CODE = "code"
+
+
+class ProviderError(Exception):
+    """A provider could not be reached or refused us: timeouts, server errors, credentials."""
+
+
+class DataError(Exception):
+    """A Granule that will not open or fails a hard check."""

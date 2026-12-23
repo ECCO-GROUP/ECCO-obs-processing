@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from enum import StrEnum
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import sqlalchemy as sa
 from alembic import command
@@ -53,16 +53,28 @@ class EventKind(StrEnum):
     WAITING = "waiting"
     NO_DATA = "no_data"
     QUARANTINED = "quarantined"
+    STARTED = "started"
+    STOPPED = "stopped"
 
 
 class RecordStatus(StrEnum):
     """A Record's current status."""
 
     BUILT = "built"
+    BUILDING = "building"
     FAILED = "failed"
     WAITING = "waiting"
     NO_DATA = "no_data"
     QUARANTINED = "quarantined"
+
+
+_STATUS_AFTER = {
+    EventKind.BUILT: RecordStatus.BUILT,
+    EventKind.STARTED: RecordStatus.BUILDING,
+    EventKind.FAILED: RecordStatus.FAILED,
+    EventKind.WAITING: RecordStatus.WAITING,
+    EventKind.NO_DATA: RecordStatus.NO_DATA,
+}
 
 
 class UtcDateTime(sa.TypeDecorator[datetime]):
@@ -270,10 +282,19 @@ def get_run(db: Db, run_id: str) -> Run:
     return Run(row.id, row.started_at, row.finished_at, row.outcome)
 
 
+def runs(db: Db, limit: int | None = None) -> list[Run]:
+    """Return runs, latest first."""
+    query = sa.select(run_table).order_by(run_table.c.started_at.desc(), run_table.c.id.desc())
+    with db.engine.connect() as conn:
+        rows = conn.execute(query.limit(limit)).all()
+    return [Run(r.id, r.started_at, r.finished_at, r.outcome) for r in rows]
+
+
 # Events
 
 
-type Subject = GranuleKey | RecordKey
+# A bare string is a Dataset name.
+type Subject = GranuleKey | RecordKey | str
 
 
 @dataclass(frozen=True)
@@ -290,6 +311,8 @@ class Event:
 
 
 def _encode_subject(subject: Subject) -> tuple[str, str]:
+    if isinstance(subject, str):
+        return "dataset", canonical(subject)
     if isinstance(subject, GranuleKey):
         return "granule", canonical([subject.provider, subject.collection, subject.id])
     step = subject.step
@@ -300,6 +323,8 @@ def _encode_subject(subject: Subject) -> tuple[str, str]:
 
 def _decode_subject(subject_type: str, subject: str) -> Subject:
     parts = json.loads(subject)
+    if subject_type == "dataset":
+        return cast(str, parts)
     if subject_type == "granule":
         return GranuleKey(*parts)
     dataset, cadence, first_day, grid = parts
@@ -357,6 +382,8 @@ def _apply(conn: sa.Connection, event: Mapping[Any, Any]) -> None:
     subject = _decode_subject(event["subject_type"], event["subject"])
     kind = EventKind(event["kind"])
     detail = json.loads(event["detail"])
+    if isinstance(subject, str):
+        return  # Dataset events are log-only; no current-state table holds Datasets yet.
     if isinstance(subject, GranuleKey):
         _apply_granule(conn, subject, kind, detail, event["at"])
     else:
@@ -486,9 +513,12 @@ def granule_withdrawn(db: Db, run_id: str, key: GranuleKey, reason: str) -> None
 class RecordState:
     """A Record's status, the fingerprint it was last planned with, and what the store holds.
 
-    `built` is the fingerprint of the chunk in the store, kept through later failures so the
-    store and the database never disagree. `failures` counts consecutive failures at the
-    current fingerprint.
+    `built` is the fingerprint of the last chunk recorded built. Only a BUILT Record promises
+    that the store holds that chunk: a rebuild is STARTED before its worker can replace the
+    chunk, so a crash between the rename and the BUILT event never leaves a BUILT Record
+    pointing at the wrong one. `failures` counts consecutive failures at the current
+    fingerprint. `updated_at` is the time of the latest event, which for a failed Record is
+    when it last failed.
     """
 
     status: RecordStatus
@@ -497,6 +527,7 @@ class RecordState:
     failures: int
     failure_class: FailureClass | None
     reason: str
+    updated_at: datetime
 
 
 def _record_where(key: RecordKey) -> sa.ColumnElement[bool]:
@@ -545,7 +576,7 @@ def _apply_record(
             cadence=key.step.cadence.value,
             first_day=key.step.first_day.isoformat(),
             grid=key.grid,
-            status=RecordStatus(kind.value).value,
+            status=_STATUS_AFTER[kind].value,
             fingerprint=fingerprint,
             built=built,
             failures=failures,
@@ -553,6 +584,18 @@ def _apply_record(
             reason=reason,
             updated_at=at,
         )
+    )
+
+
+def _record_from_row(r: sa.Row[Any]) -> RecordState:
+    return RecordState(
+        RecordStatus(r.status),
+        Fingerprint.from_json(r.fingerprint),
+        None if r.built is None else Fingerprint.from_json(r.built),
+        r.failures,
+        None if r.failure_class is None else FailureClass(r.failure_class),
+        r.reason,
+        r.updated_at,
     )
 
 
@@ -564,18 +607,31 @@ def records(db: Db, dataset: str | None = None) -> dict[RecordKey, RecordState]:
     with db.engine.connect() as conn:
         rows = conn.execute(query).all()
     return {
-        RecordKey(r.dataset, Step(Cadence(r.cadence), date.fromisoformat(r.first_day)), r.grid): (
-            RecordState(
-                RecordStatus(r.status),
-                Fingerprint.from_json(r.fingerprint),
-                None if r.built is None else Fingerprint.from_json(r.built),
-                r.failures,
-                None if r.failure_class is None else FailureClass(r.failure_class),
-                r.reason,
-            )
-        )
+        RecordKey(
+            r.dataset, Step(Cadence(r.cadence), date.fromisoformat(r.first_day)), r.grid
+        ): _record_from_row(r)
         for r in rows
     }
+
+
+def record(db: Db, key: RecordKey) -> RecordState | None:
+    """Return one Record's current state, or None if it has never been planned."""
+    with db.engine.connect() as conn:
+        row = conn.execute(sa.select(record_table).where(_record_where(key))).one_or_none()
+    return None if row is None else _record_from_row(row)
+
+
+def record_counts(db: Db) -> dict[tuple[str, str], dict[RecordStatus, int]]:
+    """Count Records in each status, by (Dataset, Grid)."""
+    t = record_table
+    query = sa.select(t.c.dataset, t.c.grid, t.c.status, sa.func.count()).group_by(
+        t.c.dataset, t.c.grid, t.c.status
+    )
+    counts: dict[tuple[str, str], dict[RecordStatus, int]] = {}
+    with db.engine.connect() as conn:
+        for dataset, grid, status, n in conn.execute(query):
+            counts.setdefault((dataset, grid), {})[RecordStatus(status)] = n
+    return counts
 
 
 def _record_event(
@@ -597,6 +653,11 @@ def record_built(db: Db, run_id: str, key: RecordKey, fingerprint: Fingerprint) 
     _record_event(db, run_id, EventKind.BUILT, key, fingerprint)
 
 
+def record_started(db: Db, run_id: str, key: RecordKey, fingerprint: Fingerprint) -> None:
+    """Record that a rebuild of a BUILT Record is about to replace its chunk."""
+    _record_event(db, run_id, EventKind.STARTED, key, fingerprint)
+
+
 def record_failed(
     db: Db,
     run_id: str,
@@ -605,7 +666,11 @@ def record_failed(
     failure_class: FailureClass,
     reason: str,
 ) -> None:
-    """Record a failed build; the store keeps whatever it held before."""
+    """Record a failed build.
+
+    The store holds the old chunk unless a timeout or kill landed between a worker's renames,
+    which is why only a BUILT Record makes a promise about the store.
+    """
     _record_event(
         db, run_id, EventKind.FAILED, key, fingerprint, reason, failure_class=failure_class.value
     )
@@ -632,3 +697,14 @@ def record_quarantined(db: Db, run_id: str, key: RecordKey, reason: str) -> None
         if row is None or row.status != RecordStatus.FAILED.value:
             raise ValueError(f"{key} is not failed, so it cannot be quarantined")
         _append(conn, db, run_id, EventKind.QUARANTINED, key, reason)
+
+
+# Datasets
+
+
+def dataset_stopped(
+    db: Db, run_id: str, dataset: str, reason: str, detail: Mapping[str, Json]
+) -> None:
+    """Record that a run stopped building a Dataset, with one reason for all of it."""
+    with db.engine.begin() as conn:
+        _append(conn, db, run_id, EventKind.STOPPED, dataset, reason, detail)
