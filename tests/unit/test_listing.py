@@ -8,7 +8,7 @@ from ecco_obs.listing import (
     ListingEntry,
     listing_of,
 )
-from ecco_obs.model import RevisionTrust
+from ecco_obs.model import FailureClass, RevisionTrust
 
 MODIFIED = datetime(2024, 3, 7, 4, 12, tzinfo=UTC)
 
@@ -114,6 +114,12 @@ class TestListing:
     def test_a_complete_listing_cannot_hold_duplicate_ids(self) -> None:
         with pytest.raises(ValueError, match=r"a\.nc"):
             CompleteListing((entry("a.nc"), entry("a.nc")))
+
+    def test_incomplete_listing_is_a_provider_failure_unless_said(self) -> None:
+        assert IncompleteListing("x").failure is FailureClass.PROVIDER
+        duplicated = listing_of([entry("a.nc"), entry("a.nc")])
+        assert isinstance(duplicated, IncompleteListing)
+        assert duplicated.failure is FailureClass.PROVIDER
 
     def test_incomplete_listing_needs_a_reason(self) -> None:
         with pytest.raises(ValueError, match="reason"):

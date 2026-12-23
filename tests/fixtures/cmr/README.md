@@ -11,9 +11,9 @@ directory is one collection:
   holds the request (parameters and `CMR-Search-After`) and the response (status, the
   `CMR-Hits`, `CMR-Search-After`, and content-type headers, and the UMM-G body).
 
-A file whose name contains `edited` is a hand-edited copy of a recording, made to show an error
-CMR cannot be made to produce on demand (a truncated page, a 5xx, a revision bump). Every other
-file is exactly as recorded; never edit one to make a test pass.
+Every file is exactly as recorded; never edit one to make a test pass. Errors CMR cannot be
+made to produce on demand (a truncated page, a 5xx, a revision bump) are edited from in-memory
+copies by the tests in `tests/integration/test_cmr.py`, using `tests/cmr_recordings.py`.
 
 ## Re-recording
 

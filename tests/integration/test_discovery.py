@@ -9,7 +9,7 @@ import pytest
 from ecco_obs import state
 from ecco_obs.discovery import CollectionRef, Discovery, DiscoverySpec, Probed, discover
 from ecco_obs.listing import CompleteListing, IncompleteListing, Listing, ListingEntry
-from ecco_obs.model import DataError, GranuleKey, ProviderError, RecordKey, Step
+from ecco_obs.model import DataError, FailureClass, GranuleKey, ProviderError, RecordKey, Step
 from ecco_obs.planner import Plan, plan
 from ecco_obs.state import Db, EventKind, Listed
 from tests.fakes import Clock, FakeSpec
@@ -224,8 +224,18 @@ class TestIncomplete:
             (event,) = state.events_for(db, dataset)
             assert event.kind is EventKind.INCOMPLETE
             assert event.reason == "page 3 timed out"
-            assert event.detail == {"provider": "podaac", "collection": "C1"}
+            assert event.detail == {
+                "provider": "podaac",
+                "collection": "C1",
+                "failure_class": "provider",
+            }
         assert state.events_for(db, "OTHER") == []
+
+    def test_the_failure_class_is_recorded(self, db: Db) -> None:
+        bad = IncompleteListing("a record has no URL", FailureClass.DATA)
+        run_discovery(db, {"C1": bad})
+        (event,) = state.events_for(db, "SSH")
+        assert event.detail["failure_class"] == "data"
 
     def test_a_dataset_with_one_incomplete_collection_is_left_out(self, db: Db) -> None:
         listings: dict[str, Listing] = {

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Protocol
 
-from ecco_obs.model import RevisionTrust
+from ecco_obs.model import FailureClass, RevisionTrust
 
 # An algorithm name and lowercase hex digest, so a provider switching algorithm cannot collide
 # with an old revision.
@@ -90,9 +90,14 @@ class CompleteListing:
 
 @dataclass(frozen=True)
 class IncompleteListing:
-    """A listing that may be missing files, so nothing can be withdrawn from it."""
+    """A listing that may be missing files, so nothing can be withdrawn from it.
+
+    `failure` says whether the provider failed to answer in full, or answered with records that
+    cannot be used.
+    """
 
     reason: str
+    failure: FailureClass = FailureClass.PROVIDER
 
     def __post_init__(self) -> None:
         if not self.reason:

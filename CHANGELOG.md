@@ -22,3 +22,5 @@ Notable changes to ECCO-obs-processing. Versions follow [Semantic Versioning](ht
   against any published checksum and size. **Add your Earthdata login to `~/.netrc`.**
 - A Granule whose listing gives no checksum or dates is downloaded and dated from its own
   netCDF metadata, never from its filename.
+- NASA CMR collections are listed by concept id; a listing CMR does not return in full is held
+  as incomplete.

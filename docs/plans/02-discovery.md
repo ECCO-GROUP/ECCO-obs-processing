@@ -102,6 +102,13 @@ The `plan` and `apply` commands stay in 05, as 01 set out.
    5xx mid-listing (incomplete, classed provider); a `revision-id` bump with unchanged checksum
    (no new revision); a changed checksum (new revision); a record with no checksum or no
    temporal extent (left for the probe).
+   The data URL is the one HTTPS `GET DATA` link; none or several is a data failure. Checksum
+   and size come from the `ArchiveAndDistributionInformation` entry named like that URL, since
+   a record also lists sidecars such as its `.md5`. An open-ended range is left for the probe; a
+   `SingleDateTime` is an instant. An incomplete listing carries a failure class: provider when
+   CMR did not answer in full (an error status, a short or overlong count, `CMR-Hits` changing
+   between pages), data when a record cannot be used. Error cases are edited from copies in the
+   test, not saved as files, so each edit sits beside the assertion it serves.
 
 8. **Granule dates.** Coverage comes from UMM-G `TemporalExtent` or the probe, never the
    filename. Note what each recorded Granule reports (instant or range, how the producer stamps

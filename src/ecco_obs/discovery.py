@@ -85,7 +85,7 @@ def discover(
             raise KeyError(f"no adapter for provider {ref.provider}")
     known = state.granules(db)
     found: dict[CollectionRef, list[Granule]] = {}
-    problems: dict[CollectionRef, str] = {}
+    problems: dict[CollectionRef, IncompleteListing] = {}
     for ref in refs:
         listing = adapters[ref.provider].list(ref.collection)
         if isinstance(listing, CompleteListing):
@@ -94,7 +94,7 @@ def discover(
         else:
             outcome = listing
         if isinstance(outcome, IncompleteListing):
-            problems[ref] = outcome.reason
+            problems[ref] = outcome
         else:
             found[ref] = outcome
     catalog: dict[str, list[Granule]] = {}
@@ -102,10 +102,14 @@ def discover(
     for spec in specs:
         bad = [ref for ref in spec.collections if ref in problems]
         for ref in bad:
-            detail = {"provider": ref.provider, "collection": ref.collection}
-            state.dataset_incomplete(db, run_id, spec.name, problems[ref], detail)
+            detail = {
+                "provider": ref.provider,
+                "collection": ref.collection,
+                "failure_class": problems[ref].failure.value,
+            }
+            state.dataset_incomplete(db, run_id, spec.name, problems[ref].reason, detail)
         if bad:
-            incomplete[spec.name] = [f"{ref}: {problems[ref]}" for ref in bad]
+            incomplete[spec.name] = [f"{ref}: {problems[ref].reason}" for ref in bad]
         else:
             catalog[spec.name] = [g for ref in spec.collections for g in found[ref]]
     return Discovery(catalog, incomplete)
