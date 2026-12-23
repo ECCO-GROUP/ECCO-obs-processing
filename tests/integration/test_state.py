@@ -129,7 +129,9 @@ class TestRuns:
 class TestGranules:
     def test_first_listing_is_seen(self, db: Db, run: str) -> None:
         assert state.granule_listed(db, run, granule()) is EventKind.SEEN
-        assert state.granules(db) == {granule().key: state.GranuleState(granule(), False)}
+        assert state.granules(db) == {
+            granule().key: state.GranuleState(granule(), False, state.Listed("g1"))
+        }
 
     def test_identical_listing_records_nothing(self, db: Db, run: str) -> None:
         state.granule_listed(db, run, granule())
@@ -167,6 +169,29 @@ class TestGranules:
         assert [e.reason for e in events][-1] == "gone"
         assert all(e.run_id == run and e.subject == granule().key for e in events)
         assert [e.at for e in events] == sorted(e.at for e in events)
+
+
+class TestMoves:
+    def test_a_move_keeps_the_identity_under_a_new_name(self, db: Db, run: str) -> None:
+        state.granule_listed(db, run, granule())
+        moved = granule(url="https://example.org/g1_v2.nc")
+        state.granule_moved(db, run, moved, state.Listed("g1_v2.nc"))
+        current = state.granules(db)[moved.key]
+        assert (current.granule, current.listed.name) == (moved, "g1_v2.nc")
+        assert state.events_for(db, moved.key)[-1].kind is EventKind.MOVED
+
+    def test_moving_an_unknown_or_withdrawn_granule_is_refused(self, db: Db, run: str) -> None:
+        with pytest.raises(KeyError):
+            state.granule_moved(db, run, granule(), state.Listed("x.nc"))
+        state.granule_listed(db, run, granule())
+        state.granule_withdrawn(db, run, granule().key, "gone")
+        with pytest.raises(KeyError):
+            state.granule_moved(db, run, granule(), state.Listed("x.nc"))
+
+    def test_a_move_to_new_content_is_refused(self, db: Db, run: str) -> None:
+        state.granule_listed(db, run, granule(revision="1"))
+        with pytest.raises(ValueError, match="not a move"):
+            state.granule_moved(db, run, granule(revision="2"), state.Listed("x.nc"))
 
 
 class TestRecords:
@@ -325,6 +350,8 @@ operations = st.lists(
     st.one_of(
         st.tuples(st.just("listed"), granules),
         st.tuples(st.just("withdrawn"), granules),
+        st.tuples(st.just("moved"), granules),
+        st.tuples(st.just("probe_failed"), granules),
         st.tuples(st.just("built"), record_keys, fingerprints),
         st.tuples(st.just("started"), record_keys, fingerprints),
         st.tuples(st.just("failed"), record_keys, fingerprints, st.sampled_from(FailureClass)),
@@ -344,6 +371,13 @@ def apply_operation(db: Db, run: str, op: tuple[object, ...]) -> None:
         case ("withdrawn", Granule() as g):
             if g.key in state.granules(db):
                 state.granule_withdrawn(db, run, g.key, "gone")
+        case ("moved", Granule() as g):
+            known = state.granules(db).get(g.key)
+            if known is not None and not known.withdrawn:
+                moved = replace(g, revision=known.granule.revision)
+                state.granule_moved(db, run, moved, state.Listed(f"{g.id}_moved.nc"))
+        case ("probe_failed", Granule() as g):
+            state.granule_probe_failed(db, run, g.key, "x", {"url": g.url})
         case ("built", RecordKey() as k, Fingerprint() as fp):
             state.record_built(db, run, k, fp)
         case ("started", RecordKey() as k, Fingerprint() as fp):

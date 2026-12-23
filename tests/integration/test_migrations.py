@@ -45,3 +45,21 @@ def test_database_uses_wal(tmp_path: Path) -> None:
     upgrade(db)
     with sqlite3.connect(db) as conn:
         assert conn.execute("PRAGMA journal_mode").fetchone() == ("wal",)
+
+
+def test_0002_lists_existing_granules_under_their_own_id(tmp_path: Path) -> None:
+    db = tmp_path / "state.db"
+    upgrade(db, "0001")
+    with sqlite3.connect(db) as conn:
+        conn.execute(
+            "INSERT INTO granule VALUES ('podaac', 'C1', 'g1.nc', '1', 'provider_revision', "
+            "'2024-03-05T00:00:00+00:00', '2024-03-06T00:00:00+00:00', 'https://x/g1.nc', "
+            "NULL, 0, '2026-01-05T00:00:00+00:00')"
+        )
+    upgrade(db)
+    with sqlite3.connect(db) as conn:
+        row = conn.execute("SELECT name, modified, size FROM granule").fetchone()
+    assert row == ("g1.nc", None, None)
+    downgrade(db, "0001")
+    with sqlite3.connect(db) as conn:
+        assert conn.execute("SELECT id FROM granule").fetchall() == [("g1.nc",)]

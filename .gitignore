@@ -11,3 +11,6 @@ coverage.xml
 htmlcov/
 dist/
 ecco-obs.toml
+# Default paths in ecco-obs.example.toml; ignore any other location yourself.
+/state/
+/store/

@@ -6,6 +6,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 from ecco_obs import settings, state
+from ecco_obs.model import GranuleKey, RecordKey
 from ecco_obs.state import RecordStatus
 
 
@@ -46,6 +47,7 @@ def _status(cfg: settings.Settings) -> None:
     try:
         latest = state.runs(db, limit=1)
         counts = state.record_counts(db)
+        lost = state.built_from_withdrawn(db)
     finally:
         db.close()
     print(_describe_run(latest[0]) if latest else "No runs yet.")
@@ -64,6 +66,18 @@ def _status(cfg: settings.Settings) -> None:
         names = [r[i].ljust(widths[i]) for i in (0, 1)]
         numbers = [r[i].rjust(widths[i]) for i in range(2, len(r))]
         print("  ".join(names + numbers))
+    if lost:
+        print()
+        print(_describe_withdrawn(lost))
+
+
+def _describe_withdrawn(lost: dict[RecordKey, list[GranuleKey]]) -> str:
+    n = len(lost)
+    lines = [f"{n} Record{'' if n == 1 else 's'} built from a withdrawn Granule:"]
+    for key, granules in sorted(lost.items()):
+        ids = ", ".join(g.id for g in granules)
+        lines.append(f"  {key.dataset} {key.grid} {key.step.first_day} ({ids})")
+    return "\n".join(lines)
 
 
 def main(argv: Sequence[str] | None = None) -> None:

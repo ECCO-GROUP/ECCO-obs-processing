@@ -14,3 +14,5 @@ Notable changes to ECCO-obs-processing. Versions follow [Semantic Versioning](ht
   a Dataset on failures. Not yet runnable on real data.
 - `ecco-obs db upgrade` and `ecco-obs status`, reading settings from `ecco-obs.toml`.
   **Copy `ecco-obs.example.toml` to `ecco-obs.toml` and set its paths.**
+- `ecco-obs status` lists Records built from a Granule the provider has since withdrawn.
+  **Run `ecco-obs db upgrade`.**

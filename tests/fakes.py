@@ -22,6 +22,7 @@ from pydantic import Field
 
 from ecco_obs import apply as apply_mod
 from ecco_obs.apply import BuildTask
+from ecco_obs.discovery import CollectionRef
 from ecco_obs.fingerprint import Json
 from ecco_obs.model import (
     Granule,
@@ -73,6 +74,7 @@ class FakeSpec:
     )
     config: Config = field(default_factory=Config)
     versions: Mapping[str, Json] = field(default_factory=lambda: {"core": 1})
+    collections: Sequence[CollectionRef] = (CollectionRef("podaac", "C1"),)
 
     @property
     def numeric(self) -> dict[str, Json]:

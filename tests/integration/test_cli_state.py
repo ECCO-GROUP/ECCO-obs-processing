@@ -103,3 +103,24 @@ def test_run_durations_are_shown_in_whole_seconds(
     assert out.splitlines()[0] == (
         f"Latest run {run_id}, started 2026-01-05 06:17Z, took 0:03:04: ok"
     )
+
+
+def test_status_lists_records_built_from_withdrawn_granules(
+    config: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    run(["--config", str(config), "db", "upgrade"], capsys)
+    cfg = fakes.settings(config.parent)
+    granules = daily_granules(3)
+    apply(cfg, [FakeSpec(grids={"ECCO_llc90": "h90"})], {"SSH": granules}, fakes.build_ok)
+    db = state.connect(cfg.db_path)
+    run_id = state.start_run(db)
+    for g in granules:
+        state.granule_listed(db, run_id, g)
+    state.granule_withdrawn(db, run_id, granules[1].key, "missing from a complete listing")
+    db.close()
+    _, out, _ = run(["--config", str(config), "status"], capsys)
+    assert out.splitlines()[-3:] == [
+        "",
+        "1 Record built from a withdrawn Granule:",
+        "  SSH ECCO_llc90 2024-01-02 (g1)",
+    ]

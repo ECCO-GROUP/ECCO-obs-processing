@@ -35,10 +35,13 @@ The `plan` and `apply` commands stay in 05, as 01 set out.
    collection, with the collection and reason in its detail, and those Datasets are left out of
    the plan. The planner stays pure. Records built from a withdrawn Granule are not flagged in
    the database; `status` finds them from their fingerprints.
-   Migration 0002 adds the listing's modified time and size to `granule`.
-   Test first, with a fake weak adapter: an incomplete listing plans nothing for its Datasets
-   and records one event each; a complete listing missing a known Granule withdraws it and
-   `status` reports its Records; two specs on one collection make one `list` call.
+   Migration 0002 adds the listing's name, modified time, and size to `granule`; the name is
+   the Granule's id until a move is recorded. Discovery takes the probe as a function, so moves
+   and probe failures are decided here and step 5 supplies the real probe.
+   Test first, with a fake weak adapter and fake probe: an incomplete listing plans nothing for
+   its Datasets and records one event each; a complete listing missing a known Granule
+   withdraws it and `status` reports its Records; two specs on one collection make one `list`
+   call; the move, rename, and failed-probe cases listed under step 5.
 
 3. **Withdrawal guard.** A complete listing that would withdraw more than a share of a
    collection's Granules (setting, placeholder default) is treated as incomplete and reported,
@@ -58,11 +61,14 @@ The `plan` and `apply` commands stay in 05, as 01 set out.
    size changed, is downloaded, checksummed, and dated from the file's own metadata (ACDD
    `time_coverage_start` and `time_coverage_end`, else the time variable and its bounds). The
    checksum is the revision. A probe that fails records a failed event for that Granule, which
-   is not planned and is probed again next run. Moves the netCDF reader to a runtime dependency.
-   Test first: a re-stamped file with unchanged content is not revised; a file moved to another
-   directory records `seen` with its new URL and plans nothing; a renamed file with a matching
-   checksum records `moved` and plans nothing; a renamed file with new content is a withdrawal
-   and a new Granule; a file with no readable time is a failed probe.
+   is not planned (or keeps its known revision) and is probed again next run. Moves the netCDF
+   reader to a runtime dependency.
+   Covered in step 2 against a fake probe: a re-stamped file with unchanged content is not
+   revised; a file moved to another directory records `seen` with its new URL and plans
+   nothing; a renamed file with a matching checksum records `moved` and plans nothing; a
+   renamed file with new content is a withdrawal and a new Granule.
+   Test first here: the probe's checksum and coverage for real netCDF files; a file with no
+   readable time is a data failure.
 
 6. **Record CMR responses.** A script (not a test, run by the author) that fetches UMM-G JSON
    for a handful of AVHRR v2.1, G02202, and NASA_SSH_REF_SIMPLE_GRID_V11 days and writes them to

@@ -47,7 +47,9 @@ class EventKind(StrEnum):
 
     SEEN = "seen"
     REVISED = "revised"
+    MOVED = "moved"
     WITHDRAWN = "withdrawn"
+    INCOMPLETE = "incomplete"
     BUILT = "built"
     FAILED = "failed"
     WAITING = "waiting"
@@ -133,6 +135,9 @@ granule_table = sa.Table(
     sa.Column("coverage_end", UtcDateTime, nullable=False),
     sa.Column("url", sa.String, nullable=False),
     sa.Column("checksum", sa.String),
+    sa.Column("name", sa.String, nullable=False),
+    sa.Column("modified", UtcDateTime),
+    sa.Column("size", sa.Integer),
     sa.Column("withdrawn", sa.Boolean, nullable=False),
     sa.Column("updated_at", UtcDateTime, nullable=False),
 )
@@ -403,14 +408,28 @@ def rebuild_current_state(db: Db) -> None:
 
 
 @dataclass(frozen=True)
+class Listed:
+    """How a Granule was last listed: its name there, and the modified time and size given.
+
+    The name is the Granule's id until a rename is recorded as a move. A change to the modified
+    time or size is what sends a Granule without a published checksum to be probed again.
+    """
+
+    name: str
+    modified: datetime | None = None
+    size: int | None = None
+
+
+@dataclass(frozen=True)
 class GranuleState:
     """The latest listing of a Granule, and whether a complete listing has since lost it."""
 
     granule: Granule
     withdrawn: bool
+    listed: Listed
 
 
-def _granule_detail(g: Granule) -> dict[str, Json]:
+def _granule_detail(g: Granule, listed: Listed) -> dict[str, Json]:
     return {
         "revision": g.revision,
         "revision_trust": g.revision_trust.value,
@@ -418,6 +437,9 @@ def _granule_detail(g: Granule) -> dict[str, Json]:
         "coverage_end": g.coverage_end.isoformat(),
         "url": g.url,
         "checksum": g.checksum,
+        "name": listed.name,
+        "modified": None if listed.modified is None else listed.modified.isoformat(),
+        "size": listed.size,
     }
 
 
@@ -436,15 +458,22 @@ def _apply_granule(
     detail: dict[str, Any],
     at: datetime,
 ) -> None:
+    if kind is EventKind.FAILED:
+        return  # A failed probe changes nothing known about the Granule; it is probed again.
     if kind is EventKind.WITHDRAWN:
         conn.execute(
             granule_table.update().where(_granule_where(key)).values(withdrawn=True, updated_at=at)
         )
         return
+    modified = detail.get("modified")
     values = {
         **detail,
         "coverage_start": datetime.fromisoformat(detail["coverage_start"]),
         "coverage_end": datetime.fromisoformat(detail["coverage_end"]),
+        # Events written before migration 0002 carry no listing details.
+        "name": detail.get("name", key.id),
+        "modified": None if modified is None else datetime.fromisoformat(modified),
+        "size": detail.get("size"),
         "withdrawn": False,
         "updated_at": at,
     }
@@ -475,26 +504,55 @@ def granules(db: Db) -> dict[GranuleKey, GranuleState]:
     with db.engine.connect() as conn:
         rows = conn.execute(sa.select(granule_table)).all()
     return {
-        g.key: GranuleState(g, row.withdrawn) for row in rows for g in (_granule_from_row(row),)
+        g.key: GranuleState(g, row.withdrawn, _listed_from_row(row))
+        for row in rows
+        for g in (_granule_from_row(row),)
     }
 
 
-def granule_listed(db: Db, run_id: str, g: Granule) -> EventKind | None:
+def _listed_from_row(row: sa.Row[Any]) -> Listed:
+    return Listed(row.name, row.modified, row.size)
+
+
+def granule_listed(
+    db: Db, run_id: str, g: Granule, listed: Listed | None = None
+) -> EventKind | None:
     """Record a Granule from a complete listing; returns the event written, if any.
 
     A new revision is REVISED. A Granule never seen, previously withdrawn, or listed again with
     changed metadata at the same revision is SEEN. An identical listing writes nothing.
+    `listed` defaults to the Granule's id as its name, with no modified time or size.
     """
+    listed = listed or Listed(g.id)
     with db.engine.begin() as conn:
         row = conn.execute(sa.select(granule_table).where(_granule_where(g.key))).one_or_none()
-        if row is not None and not row.withdrawn and _granule_from_row(row) == g:
-            return None
-        if row is not None and not row.withdrawn and row.revision != g.revision:
-            kind = EventKind.REVISED
-        else:
-            kind = EventKind.SEEN
-        _append(conn, db, run_id, kind, g.key, detail=_granule_detail(g))
+        kind = EventKind.SEEN
+        if row is not None and not row.withdrawn:
+            if (_granule_from_row(row), _listed_from_row(row)) == (g, listed):
+                return None
+            if row.revision != g.revision:
+                kind = EventKind.REVISED
+        _append(conn, db, run_id, kind, g.key, detail=_granule_detail(g, listed))
     return kind
+
+
+def granule_moved(db: Db, run_id: str, g: Granule, listed: Listed) -> None:
+    """Record that a Granule is now listed under another name, with its content unchanged."""
+    with db.engine.begin() as conn:
+        row = conn.execute(sa.select(granule_table).where(_granule_where(g.key))).one_or_none()
+        if row is None or row.withdrawn:
+            raise KeyError(g.key)
+        if row.revision != g.revision:
+            raise ValueError(f"{g.key} moved to a new revision; that is a withdrawal, not a move")
+        _append(conn, db, run_id, EventKind.MOVED, g.key, detail=_granule_detail(g, listed))
+
+
+def granule_probe_failed(
+    db: Db, run_id: str, key: GranuleKey, reason: str, detail: Mapping[str, Json]
+) -> None:
+    """Record that a listed file could not be probed. What is known about it is unchanged."""
+    with db.engine.begin() as conn:
+        _append(conn, db, run_id, EventKind.FAILED, key, reason, detail)
 
 
 def granule_withdrawn(db: Db, run_id: str, key: GranuleKey, reason: str) -> None:
@@ -699,6 +757,33 @@ def record_quarantined(db: Db, run_id: str, key: RecordKey, reason: str) -> None
         _append(conn, db, run_id, EventKind.QUARANTINED, key, reason)
 
 
+def built_from_withdrawn(db: Db) -> dict[RecordKey, list[GranuleKey]]:
+    """Find Records whose stored chunk was built from a withdrawn Granule, with those Granules.
+
+    Worked out from the built fingerprint's Step inputs rather than flagged on withdrawal, so
+    nothing has to be kept in step when a Granule returns.
+    """
+    with db.engine.connect() as conn:
+        withdrawn = {
+            GranuleKey(r.provider, r.collection, r.id)
+            for r in conn.execute(sa.select(granule_table).where(granule_table.c.withdrawn))
+        }
+        rows = conn.execute(sa.select(record_table).where(record_table.c.built.is_not(None))).all()
+    found: dict[RecordKey, list[GranuleKey]] = {}
+    for r in rows:
+        used = _granules_in(Fingerprint.from_json(r.built))
+        if lost := sorted(used & withdrawn):
+            step = Step(Cadence(r.cadence), date.fromisoformat(r.first_day))
+            found[RecordKey(r.dataset, step, r.grid)] = lost
+    return found
+
+
+def _granules_in(fp: Fingerprint) -> set[GranuleKey]:
+    # The inputs component as fingerprint.step_inputs_component writes it.
+    inputs = cast(dict[str, list[dict[str, str]]], fp.components["inputs"])
+    return {GranuleKey(e["provider"], e["collection"], e["granule"]) for e in inputs["entries"]}
+
+
 # Datasets
 
 
@@ -708,3 +793,11 @@ def dataset_stopped(
     """Record that a run stopped building a Dataset, with one reason for all of it."""
     with db.engine.begin() as conn:
         _append(conn, db, run_id, EventKind.STOPPED, dataset, reason, detail)
+
+
+def dataset_incomplete(
+    db: Db, run_id: str, dataset: str, reason: str, detail: Mapping[str, Json]
+) -> None:
+    """Record that a collection this Dataset reads could not be listed in full."""
+    with db.engine.begin() as conn:
+        _append(conn, db, run_id, EventKind.INCOMPLETE, dataset, reason, detail)
