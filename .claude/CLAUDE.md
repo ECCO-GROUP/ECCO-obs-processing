@@ -42,5 +42,6 @@ reference to Claude, Anthropic, or AI in any tracked file.
 - Git writes or the `gh` CLI. The author commits.
 - Running anything that writes to a real store or contacts a provider outside `tests/live/`.
 - Editing `.netrc` or credentials.
-- Deleting or rewriting anything under `tests/fixtures/` or `grids/`.
+- Deleting or rewriting anything under `tests/fixtures/` or `grids/`, except a `README.md`
+  that describes them.
 - Refactors or renames outside the given scope; propose them instead.

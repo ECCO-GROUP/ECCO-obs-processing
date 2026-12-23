@@ -1,0 +1,244 @@
+{
+  "request": {
+    "headers": {},
+    "params": {
+      "collection_concept_id": "C2036881712-POCLOUD",
+      "page_size": "2",
+      "sort_key": "start_date",
+      "temporal": "2024-03-01T00:00:00Z,2024-03-03T23:59:59Z"
+    },
+    "path": "granules.umm_json"
+  },
+  "response": {
+    "body": {
+      "hits": 4,
+      "items": [
+        {
+          "meta": {
+            "collection-concept-id": "C2036881712-POCLOUD",
+            "concept-id": "G2882706276-POCLOUD",
+            "concept-type": "granule",
+            "format": "application/vnd.nasa.cmr.umm+json",
+            "native-id": "20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1",
+            "provider-id": "POCLOUD",
+            "revision-date": "2024-08-01T03:25:12.770Z",
+            "revision-id": 6
+          },
+          "umm": {
+            "CollectionReference": {
+              "ShortName": "AVHRR_OI-NCEI-L4-GLOB-v2.1",
+              "Version": "2.1"
+            },
+            "DataGranule": {
+              "ArchiveAndDistributionInformation": [
+                {
+                  "Checksum": {
+                    "Algorithm": "MD5",
+                    "Value": "0984b499ac80e1aaf3494940e4a290ce"
+                  },
+                  "Name": "20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc",
+                  "Size": 0.8624649047851562,
+                  "SizeInBytes": 904360,
+                  "SizeUnit": "MB"
+                },
+                {
+                  "Name": "20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc.md5",
+                  "Size": 9.72747802734375e-05,
+                  "SizeInBytes": 102,
+                  "SizeUnit": "MB"
+                }
+              ],
+              "DayNightFlag": "Unspecified",
+              "ProductionDateTime": "2024-03-15T00:00:00.000Z"
+            },
+            "GranuleUR": "20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1",
+            "MetadataSpecification": {
+              "Name": "UMM-G",
+              "URL": "https://cdn.earthdata.nasa.gov/umm/granule/v1.6.7",
+              "Version": "1.6.7"
+            },
+            "ProviderDates": [
+              {
+                "Date": "2024-07-31T20:28:11.732Z",
+                "Type": "Insert"
+              },
+              {
+                "Date": "2024-07-31T20:28:11.732Z",
+                "Type": "Update"
+              }
+            ],
+            "RelatedUrls": [
+              {
+                "Description": "Download 20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc",
+                "Type": "GET DATA",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-protected/AVHRR_OI-NCEI-L4-GLOB-v2.1/20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc"
+              },
+              {
+                "Description": "This link provides direct download access via S3 to the granule",
+                "Type": "GET DATA VIA DIRECT ACCESS",
+                "URL": "s3://podaac-ops-cumulus-protected/AVHRR_OI-NCEI-L4-GLOB-v2.1/20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc"
+              },
+              {
+                "Description": "Download 20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc.md5",
+                "Type": "EXTENDED METADATA",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-public/AVHRR_OI-NCEI-L4-GLOB-v2.1/20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc.md5"
+              },
+              {
+                "Description": "This link provides direct download access via S3 to the granule",
+                "Type": "EXTENDED METADATA",
+                "URL": "s3://podaac-ops-cumulus-public/AVHRR_OI-NCEI-L4-GLOB-v2.1/20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc.md5"
+              },
+              {
+                "Description": "api endpoint to retrieve temporary credentials valid for same-region direct s3 access",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/s3credentials"
+              },
+              {
+                "Description": "OPeNDAP request URL",
+                "Subtype": "OPENDAP DATA",
+                "Type": "USE SERVICE API",
+                "URL": "https://opendap.earthdata.nasa.gov/collections/C2036881712-POCLOUD/granules/20240229120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1"
+              }
+            ],
+            "SpatialExtent": {
+              "HorizontalSpatialDomain": {
+                "Geometry": {
+                  "BoundingRectangles": [
+                    {
+                      "EastBoundingCoordinate": 179.875,
+                      "NorthBoundingCoordinate": 89.875,
+                      "SouthBoundingCoordinate": -89.875,
+                      "WestBoundingCoordinate": -179.875
+                    }
+                  ]
+                }
+              }
+            },
+            "TemporalExtent": {
+              "RangeDateTime": {
+                "BeginningDateTime": "2024-02-29T00:00:00.000Z",
+                "EndingDateTime": "2024-03-01T00:00:00.000Z"
+              }
+            }
+          }
+        },
+        {
+          "meta": {
+            "collection-concept-id": "C2036881712-POCLOUD",
+            "concept-id": "G2883591378-POCLOUD",
+            "concept-type": "granule",
+            "format": "application/vnd.nasa.cmr.umm+json",
+            "native-id": "20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1",
+            "provider-id": "POCLOUD",
+            "revision-date": "2024-08-01T03:58:11.001Z",
+            "revision-id": 6
+          },
+          "umm": {
+            "CollectionReference": {
+              "ShortName": "AVHRR_OI-NCEI-L4-GLOB-v2.1",
+              "Version": "2.1"
+            },
+            "DataGranule": {
+              "ArchiveAndDistributionInformation": [
+                {
+                  "Name": "20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc.md5",
+                  "Size": 9.72747802734375e-05,
+                  "SizeInBytes": 102,
+                  "SizeUnit": "MB"
+                },
+                {
+                  "Checksum": {
+                    "Algorithm": "MD5",
+                    "Value": "7e62d69f6f45922ff77502becfef103d"
+                  },
+                  "Name": "20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc",
+                  "Size": 0.8645038604736328,
+                  "SizeInBytes": 906498,
+                  "SizeUnit": "MB"
+                }
+              ],
+              "DayNightFlag": "Unspecified",
+              "ProductionDateTime": "2024-03-16T00:00:00.000Z"
+            },
+            "GranuleUR": "20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1",
+            "MetadataSpecification": {
+              "Name": "UMM-G",
+              "URL": "https://cdn.earthdata.nasa.gov/umm/granule/v1.6.7",
+              "Version": "1.6.7"
+            },
+            "ProviderDates": [
+              {
+                "Date": "2024-07-31T20:28:47.800Z",
+                "Type": "Insert"
+              },
+              {
+                "Date": "2024-07-31T20:28:47.800Z",
+                "Type": "Update"
+              }
+            ],
+            "RelatedUrls": [
+              {
+                "Description": "Download 20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc",
+                "Type": "GET DATA",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-protected/AVHRR_OI-NCEI-L4-GLOB-v2.1/20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc"
+              },
+              {
+                "Description": "This link provides direct download access via S3 to the granule",
+                "Type": "GET DATA VIA DIRECT ACCESS",
+                "URL": "s3://podaac-ops-cumulus-protected/AVHRR_OI-NCEI-L4-GLOB-v2.1/20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc"
+              },
+              {
+                "Description": "Download 20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc.md5",
+                "Type": "EXTENDED METADATA",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-public/AVHRR_OI-NCEI-L4-GLOB-v2.1/20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc.md5"
+              },
+              {
+                "Description": "This link provides direct download access via S3 to the granule",
+                "Type": "EXTENDED METADATA",
+                "URL": "s3://podaac-ops-cumulus-public/AVHRR_OI-NCEI-L4-GLOB-v2.1/20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1.nc.md5"
+              },
+              {
+                "Description": "api endpoint to retrieve temporary credentials valid for same-region direct s3 access",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/s3credentials"
+              },
+              {
+                "Description": "OPeNDAP request URL",
+                "Subtype": "OPENDAP DATA",
+                "Type": "USE SERVICE API",
+                "URL": "https://opendap.earthdata.nasa.gov/collections/C2036881712-POCLOUD/granules/20240301120000-NCEI-L4_GHRSST-SSTblend-AVHRR_OI-GLOB-v02.0-fv02.1"
+              }
+            ],
+            "SpatialExtent": {
+              "HorizontalSpatialDomain": {
+                "Geometry": {
+                  "BoundingRectangles": [
+                    {
+                      "EastBoundingCoordinate": 179.875,
+                      "NorthBoundingCoordinate": 89.875,
+                      "SouthBoundingCoordinate": -89.875,
+                      "WestBoundingCoordinate": -179.875
+                    }
+                  ]
+                }
+              }
+            },
+            "TemporalExtent": {
+              "RangeDateTime": {
+                "BeginningDateTime": "2024-03-01T00:00:00.000Z",
+                "EndingDateTime": "2024-03-02T00:00:00.000Z"
+              }
+            }
+          }
+        }
+      ],
+      "took": 61
+    },
+    "headers": {
+      "cmr-hits": "4",
+      "cmr-search-after": "[1709251200000,2883591378]",
+      "content-type": "application/vnd.nasa.cmr.umm_results+json;version=1.6.7; charset=utf-8"
+    },
+    "status": 200
+  }
+}

@@ -1,0 +1,821 @@
+{
+  "request": {
+    "headers": {},
+    "params": {
+      "concept_id": "C2036881712-POCLOUD"
+    },
+    "path": "collections.umm_json"
+  },
+  "response": {
+    "body": {
+      "hits": 1,
+      "items": [
+        {
+          "meta": {
+            "association-details": {
+              "citations": [
+                {
+                  "concept-id": "CIT3857571749-ESDIS"
+                },
+                {
+                  "concept-id": "CIT3804140059-ESDIS"
+                },
+                {
+                  "concept-id": "CIT3804230578-ESDIS"
+                },
+                {
+                  "concept-id": "CIT3804177186-ESDIS"
+                },
+                {
+                  "concept-id": "CIT3804210751-ESDIS"
+                }
+              ],
+              "services": [
+                {
+                  "concept-id": "S2874702816-XYZ_PROV"
+                },
+                {
+                  "concept-id": "S3616918458-LARC_CLOUD"
+                },
+                {
+                  "concept-id": "S2164732315-XYZ_PROV"
+                }
+              ],
+              "tools": [
+                {
+                  "concept-id": "TL2108419875-POCLOUD"
+                }
+              ],
+              "variables": [
+                {
+                  "concept-id": "V2146304112-POCLOUD"
+                },
+                {
+                  "concept-id": "V2110155274-POCLOUD"
+                },
+                {
+                  "concept-id": "V2112015409-POCLOUD"
+                },
+                {
+                  "concept-id": "V2110155270-POCLOUD"
+                },
+                {
+                  "concept-id": "V2112015413-POCLOUD"
+                },
+                {
+                  "concept-id": "V2146304110-POCLOUD"
+                },
+                {
+                  "concept-id": "V2110155268-POCLOUD"
+                },
+                {
+                  "concept-id": "V2112015411-POCLOUD"
+                },
+                {
+                  "concept-id": "V2110155272-POCLOUD"
+                }
+              ]
+            },
+            "associations": {
+              "citations": [
+                "CIT3857571749-ESDIS",
+                "CIT3804140059-ESDIS",
+                "CIT3804230578-ESDIS",
+                "CIT3804177186-ESDIS",
+                "CIT3804210751-ESDIS"
+              ],
+              "services": [
+                "S2874702816-XYZ_PROV",
+                "S3616918458-LARC_CLOUD",
+                "S2164732315-XYZ_PROV"
+              ],
+              "tools": [
+                "TL2108419875-POCLOUD"
+              ],
+              "variables": [
+                "V2146304112-POCLOUD",
+                "V2110155274-POCLOUD",
+                "V2112015409-POCLOUD",
+                "V2110155270-POCLOUD",
+                "V2112015413-POCLOUD",
+                "V2146304110-POCLOUD",
+                "V2110155268-POCLOUD",
+                "V2112015411-POCLOUD",
+                "V2110155272-POCLOUD"
+              ]
+            },
+            "concept-id": "C2036881712-POCLOUD",
+            "concept-type": "collection",
+            "deleted": false,
+            "format": "application/vnd.nasa.cmr.umm+json",
+            "has-combine": false,
+            "has-formats": true,
+            "has-spatial-subsetting": true,
+            "has-temporal-subsetting": true,
+            "has-transforms": true,
+            "has-variables": true,
+            "native-id": "GHRSST+Level+4+AVHRR_OI+Global+Blended+Sea+Surface+Temperature+Analysis+(GDS2)+from+NCEI",
+            "provider-id": "POCLOUD",
+            "revision-date": "2026-11-23T17:13:54.210Z",
+            "revision-id": 27,
+            "s3-links": [
+              "podaac-ops-cumulus-protected/AVHRR_OI-NCEI-L4-GLOB-v2.1/",
+              "podaac-ops-cumulus-public/AVHRR_OI-NCEI-L4-GLOB-v2.1/"
+            ],
+            "user-id": "viviant"
+          },
+          "umm": {
+            "Abstract": "A Group for High Resolution Sea Surface Temperature (GHRSST) global Level 4 sea surface temperature dataset is produced daily on a 0.25 degree grid at the NOAA National Centers for Environmental Information. This product uses optimal interpolation (OI) by interpolating and extrapolating SST observations from different sources, resulting in a smoothed complete field. The sources of data are satellite (AVHRR) and in situ platforms (i.e., ships, buoys, and Argo floats above 5m depth), and the specific datasets employed may change over time. In the regions with sea-ice concentration higher than 30%, freezing points of seawater are used to generate proxy SSTs.  A preliminary version of this dataset is produced in near-real time (1-day latency), and then replaced with a final version after 2 weeks. The v2.1 (Huang et al. 2021) is updated from the previous AVHRR_OI-NCEI-L4-GLOB-v2.0 data. Major improvements include: 1) In-situ ship and buoy data changed from the NCEP Traditional Alphanumeric Codes (TAC) to the NCEI merged TAC + Binary Universal Form for the Representation (BUFR) data, with large increases of buoy data included to correct satellite SST biases; 2) Addition of Argo float observed SST data as well, for further correction of satellite SST biases; 3) Satellite input from the METOP-A and NOAA-19 to METOP-A and METOP-B, removing degraded satellite data; 4) Revised ship-buoy SST corrections for improved accuracy; and 5) Revised sea-ice-concentration to SST conversion to remove warm biases in the Arctic region. These updates only apply to data after January 1st, 2016. The data pre 2016 are still the same as v2.0 except for metadata upgrades. NCEI has panned to update the entire dataset from 1982 to fix the In-Situ data ingest and bias correction which exist prior 2016. ",
+            "AdditionalAttributes": [
+              {
+                "DataType": "DATETIME",
+                "Description": "Earliest Granule Start Time for dataset.",
+                "Name": "earliest_granule_start_time",
+                "Value": "2016-01-01T00:00:00.000Z"
+              },
+              {
+                "DataType": "DATETIME",
+                "Description": "Latest Granule Stop/End Time for dataset.",
+                "Name": "latest_granule_end_time",
+                "Value": "2021-05-21T00:00:00.000Z"
+              },
+              {
+                "DataType": "INT",
+                "Description": "Dataset Latency",
+                "Name": "data_latency",
+                "Value": "24"
+              },
+              {
+                "DataType": "STRING",
+                "Description": "Dataset citation series name",
+                "Name": "Series Name",
+                "Value": "Daily L4 in situ and AVHRR OISST 0.25 degree"
+              },
+              {
+                "DataType": "STRING",
+                "Description": "Dataset Persistent ID",
+                "Name": "Persistent ID",
+                "Value": "PODAAC-GHAAO-4BC21"
+              }
+            ],
+            "AncillaryKeywords": [
+              "GHRSST",
+              "sea surface temperature",
+              "SST",
+              "AVHRR",
+              "NCEI",
+              "OISST",
+              "NOAA"
+            ],
+            "ArchiveAndDistributionInformation": {
+              "FileArchiveInformation": [
+                {
+                  "Format": "netCDF-4",
+                  "FormatType": "Native"
+                }
+              ],
+              "FileDistributionInformation": [
+                {
+                  "Format": "netCDF-4",
+                  "FormatType": "Native"
+                }
+              ]
+            },
+            "CollectionCitations": [
+              {
+                "Creator": "NOAA National Centers for Environmental Information",
+                "Publisher": "PO.DAAC",
+                "ReleaseDate": "2020-04-22T00:00:00.000Z",
+                "ReleasePlace": "National Centers for Environmental Information, Asheville, NC, USA",
+                "SeriesName": "Daily L4 in situ and AVHRR OISST 0.25 degree",
+                "Title": "Daily L4 Optimally Interpolated SST (OISST) In situ and AVHRR Analysis",
+                "Version": "2.1"
+              }
+            ],
+            "CollectionProgress": "ACTIVE",
+            "DOI": {
+              "Authority": "https://doi.org",
+              "DOI": "10.5067/GHAAO-4BC21"
+            },
+            "DataCenters": [
+              {
+                "ContactGroups": [
+                  {
+                    "ContactInformation": {
+                      "ContactMechanisms": [
+                        {
+                          "Type": "Email",
+                          "Value": "podaac@podaac.jpl.nasa.gov"
+                        }
+                      ],
+                      "RelatedUrls": [
+                        {
+                          "Description": "Physical Oceanography Distributed Active Archive Center Page",
+                          "Type": "HOME PAGE",
+                          "URL": "https://www.earthdata.nasa.gov/centers/po-daac",
+                          "URLContentType": "DataContactURL"
+                        }
+                      ]
+                    },
+                    "GroupName": "Help Desk",
+                    "Roles": [
+                      "Data Center Contact"
+                    ]
+                  }
+                ],
+                "ContactInformation": {
+                  "RelatedUrls": [
+                    {
+                      "Description": "Physical Oceanography Distributed Active Archive Center Page",
+                      "Type": "HOME PAGE",
+                      "URL": "https://www.earthdata.nasa.gov/centers/po-daac",
+                      "URLContentType": "DataCenterURL"
+                    }
+                  ]
+                },
+                "LongName": "Physical Oceanography Distributed Active Archive Center, Jet Propulsion Laboratory, NASA",
+                "Roles": [
+                  "ARCHIVER",
+                  "DISTRIBUTOR"
+                ],
+                "ShortName": "NASA/JPL/PODAAC"
+              },
+              {
+                "ContactInformation": {
+                  "RelatedUrls": [
+                    {
+                      "Description": "National Centers for Environmental Information Home Page",
+                      "Type": "HOME PAGE",
+                      "URL": "https://ncei.noaa.gov/",
+                      "URLContentType": "DataCenterURL"
+                    }
+                  ]
+                },
+                "LongName": "National Centers for Environmental Information, NESDIS, NOAA, U.S. Department of Commerce",
+                "Roles": [
+                  "PROCESSOR"
+                ],
+                "ShortName": "DOC/NOAA/NESDIS/NCEI"
+              }
+            ],
+            "DataDates": [
+              {
+                "Date": "2020-04-01T17:40:37.151Z",
+                "Type": "CREATE"
+              },
+              {
+                "Date": "2020-04-01T17:40:37.151Z",
+                "Type": "UPDATE"
+              }
+            ],
+            "DirectDistributionInformation": {
+              "Region": "us-west-2",
+              "S3BucketAndObjectPrefixNames": [
+                "podaac-ops-cumulus-protected/AVHRR_OI-NCEI-L4-GLOB-v2.1/",
+                "podaac-ops-cumulus-public/AVHRR_OI-NCEI-L4-GLOB-v2.1/"
+              ],
+              "S3CredentialsAPIDocumentationURL": "https://archive.podaac.earthdata.nasa.gov/s3credentialsREADME",
+              "S3CredentialsAPIEndpoint": "https://archive.podaac.earthdata.nasa.gov/s3credentials"
+            },
+            "EntryTitle": "GHRSST Level 4 AVHRR_OI Global Blended Sea Surface Temperature Analysis (GDS2) from NCEI",
+            "LocationKeywords": [
+              {
+                "Category": "GEOGRAPHIC REGION",
+                "Type": "GLOBAL"
+              }
+            ],
+            "MetadataDates": [
+              {
+                "Date": "2021-06-16T23:18:00.000Z",
+                "Type": "CREATE"
+              },
+              {
+                "Date": "2022-06-16T16:36:00.000Z",
+                "Type": "UPDATE"
+              }
+            ],
+            "MetadataLanguage": "eng",
+            "MetadataSpecification": {
+              "Name": "UMM-C",
+              "URL": "https://cdn.earthdata.nasa.gov/umm/collection/v1.18.7",
+              "Version": "1.18.7"
+            },
+            "Platforms": [
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "102.0"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "99.0"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-2",
+                    "ShortName": "AVHRR-2"
+                  }
+                ],
+                "LongName": "National Oceanic & Atmospheric Administration-11",
+                "ShortName": "NOAA-11",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "102.0"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "99.0"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-2",
+                    "ShortName": "AVHRR-2"
+                  }
+                ],
+                "LongName": "National Oceanic & Atmospheric Administration-14",
+                "ShortName": "NOAA-14",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "102.0"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "98.0"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-2",
+                    "ShortName": "AVHRR-2"
+                  }
+                ],
+                "LongName": "National Oceanic & Atmospheric Administration-9",
+                "ShortName": "NOAA-9",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "102.1"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "99.0"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-3",
+                    "ShortName": "AVHRR-3"
+                  }
+                ],
+                "LongName": "National Oceanic & Atmospheric Administration-16",
+                "ShortName": "NOAA-16",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "101.2"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "98.7"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-3",
+                    "ShortName": "AVHRR-3"
+                  }
+                ],
+                "LongName": "National Oceanic & Atmospheric Administration-17",
+                "ShortName": "NOAA-17",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "102.12"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "98.74"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-3",
+                    "ShortName": "AVHRR-3"
+                  }
+                ],
+                "LongName": "National Oceanic & Atmospheric Administration-19",
+                "ShortName": "NOAA-19",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "101.3"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "98.7"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-3",
+                    "ShortName": "AVHRR-3"
+                  }
+                ],
+                "LongName": "Meteorological Operational Satellite - A",
+                "ShortName": "METOP-A",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "101.3"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "98.7"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-3",
+                    "ShortName": "AVHRR-3"
+                  }
+                ],
+                "LongName": "Meteorological Operational Satellite - B",
+                "ShortName": "METOP-B",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Characteristics": [
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Nominal period of a spacecraft\u2019s single revolution on an orbital plane.",
+                    "Name": "OrbitPeriod",
+                    "Unit": "Minutes",
+                    "Value": "102.0"
+                  },
+                  {
+                    "DataType": "FLOAT",
+                    "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                    "Name": "InclinationAngle",
+                    "Unit": "Degrees",
+                    "Value": "99.0"
+                  }
+                ],
+                "Instruments": [
+                  {
+                    "Characteristics": [
+                      {
+                        "DataType": "FLOAT",
+                        "Description": "Spacecraft angular distance from orbital plane relative to the Equator.",
+                        "Name": "SwathWidth",
+                        "Unit": "Kilometers",
+                        "Value": "2400.0"
+                      }
+                    ],
+                    "LongName": "Advanced Very High Resolution Radiometer-2",
+                    "ShortName": "AVHRR-2"
+                  }
+                ],
+                "LongName": "National Oceanic & Atmospheric Administration-7",
+                "ShortName": "NOAA-7",
+                "Type": "Earth Observation Satellites"
+              }
+            ],
+            "ProcessingLevel": {
+              "Id": "4"
+            },
+            "Projects": [
+              {
+                "LongName": "Group for High Resolution Sea Surface Temperature",
+                "ShortName": "GHRSST"
+              }
+            ],
+            "PublicationReferences": [
+              {
+                "Author": "Reynolds, R. W., T. M. Smith, C. Liu, D. B. Chelton, K. S. Casey and M. G. Schlax",
+                "DOI": {
+                  "Authority": "https://doi.org",
+                  "DOI": "10.1175/2007JCLI1824.1"
+                },
+                "Issue": "22",
+                "Pages": "5473\u20135496",
+                "PublicationDate": "2007-11-15T00:00:00.000Z",
+                "Publisher": "Journal of Climate",
+                "Title": "Daily High-resolution Blended Analyses for sea surface temperature",
+                "Volume": "20"
+              }
+            ],
+            "RelatedUrls": [
+              {
+                "Description": "Data Use and Citation Guidelines",
+                "Subtype": "DATA CITATION GUIDELINES",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://podaac.jpl.nasa.gov/CitingPODAAC",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "GHRSST Project Information",
+                "Subtype": "GENERAL DOCUMENTATION",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://ghrsst.jpl.nasa.gov",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Daily 1/4 Degree Optimum Interpolation Sea Surface Temperature (OISST)- ATBD",
+                "Subtype": "GENERAL DOCUMENTATION",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/ghrsst/open/docs/NCEI_AVHRR-OI_SST_ATBD.pdf",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Documentation on the GDS version 2 format specification",
+                "Subtype": "USER'S GUIDE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/ghrsst/open/docs/GDS20r5.pdf",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "A long-term record of blended satellite and in situ sea-surface temperature for climate monitoring, modeling and environmental studies, Earth Syst. Sci. Data, 8, 165-176, 2016",
+                "Subtype": "PUBLICATIONS",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://doi.org/10.5194/essd-8-165-2016",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Generic Data Readers",
+                "Subtype": "DATA RECIPE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://github.com/podaac/data-readers ",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "HTTPS endpoint for data browse and download",
+                "GetData": {
+                  "Format": "Not provided",
+                  "MimeType": "text/html",
+                  "Size": 0.0,
+                  "Unit": "MB"
+                },
+                "Subtype": "DATA TREE",
+                "Type": "GET DATA",
+                "URL": "https://cmr.earthdata.nasa.gov/virtual-directory/collections/C2036881712-POCLOUD",
+                "URLContentType": "DistributionURL"
+              },
+              {
+                "Description": "Browse granule search results in Earthdata Search",
+                "GetData": {
+                  "Format": "Not provided",
+                  "MimeType": "text/html",
+                  "Size": 0.0,
+                  "Unit": "MB"
+                },
+                "Subtype": "Earthdata Search",
+                "Type": "GET DATA",
+                "URL": "https://search.earthdata.nasa.gov/search/granules?p=C2036881712-POCLOUD",
+                "URLContentType": "DistributionURL"
+              },
+              {
+                "Description": "Thumbnail",
+                "Type": "GET RELATED VISUALIZATION",
+                "URL": "https://podaac.jpl.nasa.gov/Podaac/thumbnails/AVHRR_OI-NCEI-L4-GLOB-v2.1.jpg",
+                "URLContentType": "VisualizationURL"
+              },
+              {
+                "Description": "This dataset can be downloaded using the podaac-data-subscriber (the recommended tool for bulk downloading PO.DAAC data). It is a Python package for downloading one or many files using the command line interface. The URL redirects to the data-subscriber home page with instructions for utilizing the tool",
+                "Subtype": "Data Access Tool",
+                "Type": "GET DATA",
+                "URL": "https://github.com/podaac/data-subscriber",
+                "URLContentType": "DistributionURL"
+              },
+              {
+                "Description": "This dataset can be accessed with the Open-source Project for a Network Data Access Protocol (OPeNDAP) API framework. This service enables variable and dimensional subsetting. The URL redirects to a page with information about utilizing the service.",
+                "Subtype": "OPENDAP DATA",
+                "Type": "USE SERVICE API",
+                "URL": "https://opendap.earthdata.nasa.gov",
+                "URLContentType": "DistributionURL"
+              },
+              {
+                "Description": "This dataset can be accessed with the Harmony subsetter service to subset and regrid data on-the-fly. Several subsetting options are available such as spatial, variable, temporal, and vertical level. The URL redirects to a general page with information about utilizing the service. An example query:  https://harmony.earthdata.nasa.gov/C3378626164-POCLOUD/ogc-api-coverages/1.0.0/collections/all/coverage/rangeset?subset=lat(minLat:maxLat)&subset=lon(minLon:maxLon)&subset=time(startTime:stopTime)&format=application%2Fx-netcdf4",
+                "Subtype": "SUBSETTER",
+                "Type": "GOTO WEB TOOL",
+                "URL": "https://harmony.earthdata.nasa.gov/",
+                "URLContentType": "DistributionURL"
+              }
+            ],
+            "ScienceKeywords": [
+              {
+                "Category": "EARTH SCIENCE",
+                "DetailedVariable": "FOUNDATION SEA SURFACE TEMPERATURE",
+                "Term": "OCEAN TEMPERATURE",
+                "Topic": "OCEANS",
+                "VariableLevel1": "SEA SURFACE TEMPERATURE"
+              }
+            ],
+            "ShortName": "AVHRR_OI-NCEI-L4-GLOB-v2.1",
+            "SpatialExtent": {
+              "GranuleSpatialRepresentation": "CARTESIAN",
+              "HorizontalSpatialDomain": {
+                "Geometry": {
+                  "BoundingRectangles": [
+                    {
+                      "EastBoundingCoordinate": 180.0,
+                      "NorthBoundingCoordinate": 90.0,
+                      "SouthBoundingCoordinate": -90.0,
+                      "WestBoundingCoordinate": -180.0
+                    }
+                  ],
+                  "CoordinateSystem": "CARTESIAN"
+                },
+                "ResolutionAndCoordinateSystem": {
+                  "Description": "Projection Type: Cylindrical Lat-Lon, Projection Detail: Geolocation information included for each pixel",
+                  "GeodeticModel": {
+                    "DenominatorOfFlatteningRatio": 298.2572236,
+                    "EllipsoidName": "WGS 84",
+                    "HorizontalDatumName": "World Geodetic System 1984",
+                    "SemiMajorAxis": 6378137.0
+                  },
+                  "HorizontalDataResolution": {
+                    "GenericResolutions": [
+                      {
+                        "Unit": "Decimal Degrees",
+                        "XDimension": 0.25,
+                        "YDimension": 0.25
+                      }
+                    ]
+                  }
+                }
+              },
+              "SpatialCoverageType": "HORIZONTAL"
+            },
+            "StandardProduct": false,
+            "TemporalExtents": [
+              {
+                "RangeDateTimes": [
+                  {
+                    "BeginningDateTime": "2016-01-01T00:00:00.000Z"
+                  }
+                ]
+              }
+            ],
+            "TemporalKeywords": [
+              "Daily - < Weekly"
+            ],
+            "Version": "2.1"
+          }
+        }
+      ],
+      "took": 18
+    },
+    "headers": {
+      "cmr-hits": "1",
+      "cmr-search-after": "[\"ghrsst level 4 avhrr_oi global blended sea surface temperature analysis (gds2) from ncei\",\"POCLOUD\",\"AVHRR_OI-NCEI-L4-GLOB-v2.1\",\"2.1\",2036881712,27]",
+      "content-type": "application/vnd.nasa.cmr.umm_results+json;version=1.18.7; charset=utf-8"
+    },
+    "status": 200
+  }
+}

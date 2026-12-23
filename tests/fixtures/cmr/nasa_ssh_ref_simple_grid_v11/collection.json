@@ -1,0 +1,486 @@
+{
+  "request": {
+    "headers": {},
+    "params": {
+      "concept_id": "C4155232533-POCLOUD"
+    },
+    "path": "collections.umm_json"
+  },
+  "response": {
+    "body": {
+      "hits": 1,
+      "items": [
+        {
+          "meta": {
+            "association-details": {
+              "services": [
+                {
+                  "concept-id": "S2874702816-XYZ_PROV"
+                },
+                {
+                  "concept-id": "S2164732315-XYZ_PROV"
+                }
+              ],
+              "tools": [
+                {
+                  "concept-id": "TL2108419875-POCLOUD"
+                }
+              ],
+              "variables": [
+                {
+                  "concept-id": "V4188364147-POCLOUD"
+                },
+                {
+                  "concept-id": "V4188364128-POCLOUD"
+                },
+                {
+                  "concept-id": "V4188364151-POCLOUD"
+                },
+                {
+                  "concept-id": "V4188364155-POCLOUD"
+                },
+                {
+                  "concept-id": "V4188364123-POCLOUD"
+                },
+                {
+                  "concept-id": "V4188364134-POCLOUD"
+                }
+              ]
+            },
+            "associations": {
+              "services": [
+                "S2874702816-XYZ_PROV",
+                "S2164732315-XYZ_PROV"
+              ],
+              "tools": [
+                "TL2108419875-POCLOUD"
+              ],
+              "variables": [
+                "V4188364147-POCLOUD",
+                "V4188364128-POCLOUD",
+                "V4188364151-POCLOUD",
+                "V4188364155-POCLOUD",
+                "V4188364123-POCLOUD",
+                "V4188364134-POCLOUD"
+              ]
+            },
+            "concept-id": "C4155232533-POCLOUD",
+            "concept-type": "collection",
+            "deleted": false,
+            "format": "application/vnd.nasa.cmr.umm+json",
+            "has-combine": false,
+            "has-formats": true,
+            "has-spatial-subsetting": true,
+            "has-temporal-subsetting": true,
+            "has-transforms": false,
+            "has-variables": true,
+            "native-id": "MMT_d40d3270-fe1e-46e7-a755-eade0f489417",
+            "provider-id": "POCLOUD",
+            "revision-date": "2026-09-28T16:19:35.929Z",
+            "revision-id": 12,
+            "s3-links": [
+              "podaac-ops-cumulus-protected/NASA_SSH_REF_SIMPLE_GRID_V11/",
+              "podaac-ops-cumulus-public/NASA_SSH_REF_SIMPLE_GRID_V11/"
+            ],
+            "user-id": "viviant"
+          },
+          "umm": {
+            "Abstract": "The NASA-SSH Simple Gridded Sea Surface Height from Standardized Reference Missions Only Version 1.1 dataset produced by NASA provides 2-D maps of sea surface height, or sea level, anomaly once every 7 days.  The grids are based on observations of sea surface height from the radar altimeter satellites in the reference mission orbits, including TOPEX/Poseidon, the Jason series, and Sentinel-6.  The data begin in Oct 1992 and continue through the present.  They are created using the NASA-SSH Along-Track Sea Surface Height from Standardized Reference Missions Version 1 dataset. \n\nThe grids consist of 10-days worth of observations, which covers approximately 1 complete repeat cycle of observations from the reference missions.  The grids are produced on a 0.5-degree latitude and longitude grid, by taking a simple gaussian weighted spatial average with a width of 100 km.  The grids are produced every 7 days to allow for easy interpolation in time. However, since they are created using 10-days of data, there is some overlap of information between adjacent time steps. The grids are also created using the basin flags to avoid mixing data from distinct ocean basins (for example, to avoid mixing observations from the Caribbean Sea with observations from the Pacific across the Isthmus of Panama). Connected basins are allowed to share data, however. This is accomplished by using a table of connections between basins. The basin connection table, and the basin definitions as a shape file or as a kml file can be downloaded from the associated documentation.\n \n\nA new grid will be released approximately once per week, with a latency of a few weeks.",
+            "AdditionalAttributes": [
+              {
+                "DataType": "STRING",
+                "Description": "Dataset citation series name",
+                "Name": "Series Name",
+                "Value": "NASA-SSH"
+              }
+            ],
+            "AncillaryKeywords": [
+              "SSHA",
+              "SSH",
+              "SLA",
+              "sea surface height",
+              "sea level",
+              "OST"
+            ],
+            "ArchiveAndDistributionInformation": {
+              "FileArchiveInformation": [
+                {
+                  "Format": "netCDF-4"
+                }
+              ],
+              "FileDistributionInformation": [
+                {
+                  "Format": "netCDF-4"
+                }
+              ]
+            },
+            "CollectionCitations": [
+              {
+                "Creator": "Willis, J. K., S. Fournier, K. Marlis, E. Killett and J. Sanchez",
+                "Publisher": "PO.DAAC",
+                "ReleaseDate": "2026-06-02T00:00:00.000Z",
+                "ReleasePlace": "CA, USA",
+                "SeriesName": "NASA-SSH",
+                "Title": "NASA-SSH: JPL Sea Surface Height Anomalies, Version 1.1",
+                "Version": "1.1"
+              }
+            ],
+            "CollectionDataType": "SCIENCE_QUALITY",
+            "CollectionProgress": "ACTIVE",
+            "DOI": {
+              "Authority": "https://doi.org",
+              "DOI": "10.5067/NSREF-SG0V11"
+            },
+            "DataCenters": [
+              {
+                "ContactGroups": [
+                  {
+                    "ContactInformation": {
+                      "ContactMechanisms": [
+                        {
+                          "Type": "Email",
+                          "Value": "podaac@podaac.jpl.nasa.gov"
+                        }
+                      ]
+                    },
+                    "GroupName": "Help Desk",
+                    "Roles": [
+                      "Data Center Contact"
+                    ]
+                  }
+                ],
+                "ContactInformation": {
+                  "RelatedUrls": [
+                    {
+                      "Description": "Physical Oceanography Distributed Active Archive Center Page",
+                      "Type": "HOME PAGE",
+                      "URL": "https://www.earthdata.nasa.gov/centers/po-daac",
+                      "URLContentType": "DataCenterURL"
+                    }
+                  ]
+                },
+                "LongName": "Physical Oceanography Distributed Active Archive Center, Jet Propulsion Laboratory, NASA",
+                "Roles": [
+                  "PROCESSOR"
+                ],
+                "ShortName": "NASA/JPL/PODAAC"
+              }
+            ],
+            "DataDates": [
+              {
+                "Date": "2024-11-27T00:00:00.000Z",
+                "Type": "CREATE"
+              }
+            ],
+            "DataLanguage": "English",
+            "DirectDistributionInformation": {
+              "Region": "us-west-2",
+              "S3BucketAndObjectPrefixNames": [
+                "podaac-ops-cumulus-protected/NASA_SSH_REF_SIMPLE_GRID_V11/",
+                "podaac-ops-cumulus-public/NASA_SSH_REF_SIMPLE_GRID_V11/"
+              ],
+              "S3CredentialsAPIDocumentationURL": "https://archive.podaac.earthdata.nasa.gov/s3credentialsREADME",
+              "S3CredentialsAPIEndpoint": "https://archive.podaac.earthdata.nasa.gov/s3credentials"
+            },
+            "EntryTitle": "NASA-SSH Simple Gridded Sea Surface Height from Standardized Reference Missions Only Version 1.1",
+            "LocationKeywords": [
+              {
+                "Category": "GEOGRAPHIC REGION",
+                "Type": "GLOBAL OCEAN"
+              }
+            ],
+            "MetadataLanguage": "English",
+            "MetadataSpecification": {
+              "Name": "UMM-C",
+              "URL": "https://cdn.earthdata.nasa.gov/umm/collection/v1.18.7",
+              "Version": "1.18.7"
+            },
+            "Platforms": [
+              {
+                "Instruments": [
+                  {
+                    "LongName": "POSEIDON Solid State Radar Altimeter",
+                    "ShortName": "SSALT"
+                  },
+                  {
+                    "LongName": "Nasa Radar Altimeter",
+                    "ShortName": "NRA"
+                  },
+                  {
+                    "LongName": "TOPEX Microwave Radiometer",
+                    "ShortName": "TMR"
+                  }
+                ],
+                "LongName": "Ocean Topography Experiment",
+                "ShortName": "TOPEX/POSEIDON",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Instruments": [
+                  {
+                    "LongName": "JASON-1 RADAR ALTIMETER",
+                    "ShortName": "POSEIDON-2"
+                  },
+                  {
+                    "LongName": "JASON-1 Microwave Radiometer",
+                    "ShortName": "JASON-1 Microwave Radiometer"
+                  }
+                ],
+                "ShortName": "JASON-1",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Instruments": [
+                  {
+                    "LongName": "JASON-2 RADAR ALTIMETER",
+                    "ShortName": "POSEIDON-3"
+                  },
+                  {
+                    "LongName": "Advanced Microwave Radiometer",
+                    "ShortName": "AMR"
+                  }
+                ],
+                "LongName": "Joint Altimetry Satellite Oceanography Network - 2",
+                "ShortName": "OSTM/JASON-2",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Instruments": [
+                  {
+                    "LongName": "Poseidon-3B Altimeter",
+                    "ShortName": "POSEIDON-3B"
+                  },
+                  {
+                    "LongName": "Advanced Microwave Radiometer-2",
+                    "ShortName": "AMR-2"
+                  }
+                ],
+                "LongName": "Joint Altimetry Satellite Oceanography Network - 3",
+                "ShortName": "JASON-3",
+                "Type": "Earth Observation Satellites"
+              },
+              {
+                "Instruments": [
+                  {
+                    "LongName": "Poseidon-4 Radar Altimeter",
+                    "ShortName": "Poseidon-4 Radar Altimeter"
+                  },
+                  {
+                    "LongName": "Advanced Microwave Radiometer-C",
+                    "ShortName": "AMR-C"
+                  }
+                ],
+                "LongName": "Sentinel-6A",
+                "ShortName": "Sentinel-6A",
+                "Type": "Earth Observation Satellites"
+              }
+            ],
+            "ProcessingLevel": {
+              "Id": "4"
+            },
+            "Projects": [
+              {
+                "LongName": "NASA Sea Surface Height Products based on Radar Altimetry",
+                "ShortName": "NASA-SSH"
+              }
+            ],
+            "Purpose": "The purpose of the NASA-SSH product is to provide a completely independent set of SSH grids, supported by NASA and using the latest corrections and most up to date altimeter products to produce a self-consistent set of grids with climate-quality accuracy from the mesoscale to the global scale. As observations are ongoing, grids will be updated regularly so that the product maintains relevance and utility.",
+            "RelatedUrls": [
+              {
+                "Description": "NASA-SSH Project Landing Page",
+                "Subtype": "GENERAL DOCUMENTATION",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://podaac.jpl.nasa.gov/NASA-SSH",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Data Use and Citation Guidelines",
+                "Subtype": "DATA CITATION GUIDELINES",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://podaac.jpl.nasa.gov/CitingPODAAC",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "User Guide",
+                "Subtype": "USER'S GUIDE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/web-misc/nasa-ssh/NASA-SSH_V1_1_UserGuide.pdf",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Earthdata Forum Page",
+                "Subtype": "USER FEEDBACK PAGE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "http://forum.earthdata.nasa.gov",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Browse Granule Listing",
+                "GetData": {
+                  "Format": "netCDF-4",
+                  "Size": 1,
+                  "Unit": "MB"
+                },
+                "Subtype": "DATA TREE",
+                "Type": "GET DATA",
+                "URL": "https://cmr.earthdata.nasa.gov/virtual-directory/collections/C4155232533-POCLOUD",
+                "URLContentType": "DistributionURL"
+              },
+              {
+                "Description": "Search Granules",
+                "GetData": {
+                  "Format": "netCDF-4",
+                  "Size": 1,
+                  "Unit": "MB"
+                },
+                "Subtype": "Earthdata Search",
+                "Type": "GET DATA",
+                "URL": "https://search.earthdata.nasa.gov/search/granules?p=C4155232533-POCLOUD",
+                "URLContentType": "DistributionURL"
+              },
+              {
+                "Description": "Thumbnail",
+                "Type": "GET RELATED VISUALIZATION",
+                "URL": "https://podaac.jpl.nasa.gov/Podaac/thumbnails/NASA_SSH_REF_SIMPLE_GRID_V1.jpg",
+                "URLContentType": "VisualizationURL"
+              },
+              {
+                "Description": "Basin Description Table",
+                "Subtype": "PRODUCT USAGE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/web-misc/nasa-ssh/basin_name_table.txt",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Basin Connection Table",
+                "Subtype": "PRODUCT USAGE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/web-misc/nasa-ssh/basin_connection_table.txt",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Basin Polygon Shape File",
+                "Subtype": "PRODUCT USAGE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/web-misc/nasa-ssh/basin_polygon_files.tar.gz",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Basin Polygon KMZ File",
+                "Subtype": "PRODUCT USAGE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-docs/web-misc/nasa-ssh/NASA-SSH_Basins.kmz",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Ocean Basin and Lake Polygons for Sea Level Grids",
+                "Subtype": "PRODUCT USAGE",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://doi.org/10.5281/zenodo.13910542",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "Altimetry Processing Pipeline",
+                "Subtype": "SCIENCE DATA PRODUCT SOFTWARE DOCUMENTATION",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://github.com/ssh-pipelines/altimetry-processing-pipeline",
+                "URLContentType": "PublicationURL"
+              },
+              {
+                "Description": "This dataset can be downloaded using the podaac-data-subscriber (the recommended tool for bulk downloading PO.DAAC data). It is a Python package for downloading one or many files using the command line interface. The URL redirects to the data-subscriber home page with instructions for utilizing the tool",
+                "Subtype": "Data Access Tool",
+                "Type": "GET DATA",
+                "URL": "https://github.com/podaac/data-subscriber",
+                "URLContentType": "DistributionURL"
+              },
+              {
+                "Description": "This dataset can be accessed with the Open-source Project for a Network Data Access Protocol (OPeNDAP) API framework. This service enables variable and dimensional subsetting. The URL redirects to a page with information about utilizing the service.",
+                "Subtype": "OPENDAP DATA",
+                "Type": "USE SERVICE API",
+                "URL": "https://opendap.earthdata.nasa.gov",
+                "URLContentType": "DistributionURL"
+              },
+              {
+                "Description": "This dataset can be accessed with the Harmony subsetter service to subset and regrid data on-the-fly. Several subsetting options are available such as spatial, variable, temporal, and vertical level. The URL redirects to a general page with information about utilizing the service. An example query:  https://harmony.earthdata.nasa.gov/C3378626164-POCLOUD/ogc-api-coverages/1.0.0/collections/all/coverage/rangeset?subset=lat(minLat:maxLat)&subset=lon(minLon:maxLon)&subset=time(startTime:stopTime)&format=application%2Fx-netcdf4",
+                "Subtype": "SUBSETTER",
+                "Type": "GOTO WEB TOOL",
+                "URL": "https://harmony.earthdata.nasa.gov/",
+                "URLContentType": "DistributionURL"
+              }
+            ],
+            "ScienceKeywords": [
+              {
+                "Category": "EARTH SCIENCE",
+                "Term": "SEA SURFACE TOPOGRAPHY",
+                "Topic": "OCEANS",
+                "VariableLevel1": "SEA SURFACE HEIGHT"
+              },
+              {
+                "Category": "EARTH SCIENCE",
+                "Term": "SEA SURFACE TOPOGRAPHY",
+                "Topic": "OCEANS",
+                "VariableLevel1": "SEA SURFACE HEIGHT",
+                "VariableLevel2": "SEA SURFACE HEIGHT ANOMALY (SSHA)"
+              }
+            ],
+            "ShortName": "NASA_SSH_REF_SIMPLE_GRID_V11",
+            "SpatialExtent": {
+              "GranuleSpatialRepresentation": "CARTESIAN",
+              "HorizontalSpatialDomain": {
+                "Geometry": {
+                  "BoundingRectangles": [
+                    {
+                      "EastBoundingCoordinate": 180,
+                      "NorthBoundingCoordinate": 90,
+                      "SouthBoundingCoordinate": -90,
+                      "WestBoundingCoordinate": -180
+                    }
+                  ],
+                  "CoordinateSystem": "CARTESIAN"
+                },
+                "ResolutionAndCoordinateSystem": {
+                  "HorizontalDataResolution": {
+                    "GenericResolutions": [
+                      {
+                        "Unit": "Decimal Degrees",
+                        "XDimension": 0.5,
+                        "YDimension": 0.5
+                      }
+                    ],
+                    "VariesResolution": "Varies"
+                  }
+                }
+              },
+              "SpatialCoverageType": "HORIZONTAL"
+            },
+            "SpatialInformation": {
+              "SpatialCoverageType": "Horizontal"
+            },
+            "StandardProduct": true,
+            "TemporalExtents": [
+              {
+                "EndsAtPresentFlag": true,
+                "RangeDateTimes": [
+                  {
+                    "BeginningDateTime": "1992-10-21T00:00:00.000Z"
+                  }
+                ]
+              }
+            ],
+            "TemporalKeywords": [
+              "Daily - < Weekly"
+            ],
+            "Version": "1.1"
+          }
+        }
+      ],
+      "took": 7
+    },
+    "headers": {
+      "cmr-hits": "1",
+      "cmr-search-after": "[\"nasa-ssh simple gridded sea surface height from standardized reference missions only version 1.1\",\"POCLOUD\",\"NASA_SSH_REF_SIMPLE_GRID_V11\",\"1.1\",4155232533,12]",
+      "content-type": "application/vnd.nasa.cmr.umm_results+json;version=1.18.7; charset=utf-8"
+    },
+    "status": 200
+  }
+}

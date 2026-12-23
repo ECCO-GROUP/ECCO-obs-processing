@@ -1,0 +1,260 @@
+{
+  "request": {
+    "headers": {},
+    "params": {
+      "collection_concept_id": "C4155232533-POCLOUD",
+      "page_size": "2000",
+      "sort_key": "start_date",
+      "temporal": "2026-12-10T00:00:00Z,2026-12-23T23:59:59Z"
+    },
+    "path": "granules.umm_json"
+  },
+  "response": {
+    "body": {
+      "hits": 2,
+      "items": [
+        {
+          "meta": {
+            "collection-concept-id": "C4155232533-POCLOUD",
+            "concept-id": "G4456535924-POCLOUD",
+            "concept-type": "granule",
+            "format": "application/vnd.nasa.cmr.umm+json",
+            "native-id": "NASA-SSH_alt_ref_simple_grid_v1_1_20261207",
+            "provider-id": "POCLOUD",
+            "revision-date": "2026-12-21T16:22:34.646Z",
+            "revision-id": 4
+          },
+          "umm": {
+            "CollectionReference": {
+              "ShortName": "NASA_SSH_REF_SIMPLE_GRID_V11",
+              "Version": "1.1"
+            },
+            "DataGranule": {
+              "ArchiveAndDistributionInformation": [
+                {
+                  "Name": "NASA-SSH_alt_ref_simple_grid_v1_1_20261207.nc",
+                  "Size": 1.0622940063476562,
+                  "SizeInBytes": 1113896,
+                  "SizeUnit": "MB"
+                },
+                {
+                  "Name": "NASA-SSH_alt_ref_simple_grid_v1_1_20261207.nc.md5",
+                  "Size": 7.534027099609375e-05,
+                  "SizeInBytes": 79,
+                  "SizeUnit": "MB"
+                }
+              ],
+              "DayNightFlag": "Unspecified",
+              "Identifiers": [
+                {
+                  "Identifier": "NASA-SSH_alt_ref_simple_grid_v1_1_20261207",
+                  "IdentifierType": "ProducerGranuleId"
+                }
+              ],
+              "ProductionDateTime": "2026-12-21T15:03:48.000Z"
+            },
+            "GranuleUR": "NASA-SSH_alt_ref_simple_grid_v1_1_20261207",
+            "MetadataSpecification": {
+              "Name": "UMM-G",
+              "URL": "https://cdn.earthdata.nasa.gov/umm/granule/v1.6.7",
+              "Version": "1.6.7"
+            },
+            "ProviderDates": [
+              {
+                "Date": "2026-12-21T16:22:02.256Z",
+                "Type": "Insert"
+              },
+              {
+                "Date": "2026-12-21T16:22:02.256Z",
+                "Type": "Update"
+              }
+            ],
+            "RelatedUrls": [
+              {
+                "Description": "Download NASA-SSH_alt_ref_simple_grid_v1_1_20261207.nc",
+                "Type": "GET DATA",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-protected/NASA_SSH_REF_SIMPLE_GRID_V11/NASA-SSH_alt_ref_simple_grid_v1_1_20261207.nc"
+              },
+              {
+                "Description": "Download NASA-SSH_alt_ref_simple_grid_v1_1_20261207.nc.md5",
+                "Type": "EXTENDED METADATA",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-public/NASA_SSH_REF_SIMPLE_GRID_V11/NASA-SSH_alt_ref_simple_grid_v1_1_20261207.nc.md5"
+              },
+              {
+                "Description": "This link provides direct download access via S3 to the granule",
+                "Type": "GET DATA VIA DIRECT ACCESS",
+                "URL": "s3://podaac-ops-cumulus-protected/NASA_SSH_REF_SIMPLE_GRID_V11/NASA-SSH_alt_ref_simple_grid_v1_1_20261207.nc"
+              },
+              {
+                "Description": "This link provides direct download access via S3 to the granule",
+                "Type": "EXTENDED METADATA",
+                "URL": "s3://podaac-ops-cumulus-public/NASA_SSH_REF_SIMPLE_GRID_V11/NASA-SSH_alt_ref_simple_grid_v1_1_20261207.nc.md5"
+              },
+              {
+                "Description": "api endpoint to retrieve temporary credentials valid for same-region direct s3 access",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/s3credentials"
+              },
+              {
+                "Description": "OPeNDAP request URL",
+                "Subtype": "OPENDAP DATA",
+                "Type": "USE SERVICE API",
+                "URL": "https://opendap.earthdata.nasa.gov/collections/C4155232533-POCLOUD/granules/NASA-SSH_alt_ref_simple_grid_v1_1_20261207"
+              }
+            ],
+            "SpatialExtent": {
+              "HorizontalSpatialDomain": {
+                "Geometry": {
+                  "BoundingRectangles": [
+                    {
+                      "EastBoundingCoordinate": 180,
+                      "NorthBoundingCoordinate": 89.75,
+                      "SouthBoundingCoordinate": -89.75,
+                      "WestBoundingCoordinate": 0.25
+                    },
+                    {
+                      "EastBoundingCoordinate": -0.25,
+                      "NorthBoundingCoordinate": 89.75,
+                      "SouthBoundingCoordinate": -89.75,
+                      "WestBoundingCoordinate": -180
+                    }
+                  ]
+                }
+              }
+            },
+            "TemporalExtent": {
+              "RangeDateTime": {
+                "BeginningDateTime": "2026-12-02T00:00:00.000Z",
+                "EndingDateTime": "2026-12-12T00:00:00.000Z"
+              }
+            }
+          }
+        },
+        {
+          "meta": {
+            "collection-concept-id": "C4155232533-POCLOUD",
+            "concept-id": "G4469712644-POCLOUD",
+            "concept-type": "granule",
+            "format": "application/vnd.nasa.cmr.umm+json",
+            "native-id": "NASA-SSH_alt_ref_simple_grid_v1_1_20261214",
+            "provider-id": "POCLOUD",
+            "revision-date": "2026-12-21T16:22:24.833Z",
+            "revision-id": 2
+          },
+          "umm": {
+            "CollectionReference": {
+              "ShortName": "NASA_SSH_REF_SIMPLE_GRID_V11",
+              "Version": "1.1"
+            },
+            "DataGranule": {
+              "ArchiveAndDistributionInformation": [
+                {
+                  "Name": "NASA-SSH_alt_ref_simple_grid_v1_1_20261214.nc",
+                  "Size": 1.062906265258789,
+                  "SizeInBytes": 1114538,
+                  "SizeUnit": "MB"
+                },
+                {
+                  "Name": "NASA-SSH_alt_ref_simple_grid_v1_1_20261214.nc.md5",
+                  "Size": 7.534027099609375e-05,
+                  "SizeInBytes": 79,
+                  "SizeUnit": "MB"
+                }
+              ],
+              "DayNightFlag": "Unspecified",
+              "Identifiers": [
+                {
+                  "Identifier": "NASA-SSH_alt_ref_simple_grid_v1_1_20261214",
+                  "IdentifierType": "ProducerGranuleId"
+                }
+              ],
+              "ProductionDateTime": "2026-12-21T15:03:50.000Z"
+            },
+            "GranuleUR": "NASA-SSH_alt_ref_simple_grid_v1_1_20261214",
+            "MetadataSpecification": {
+              "Name": "UMM-G",
+              "URL": "https://cdn.earthdata.nasa.gov/umm/granule/v1.6.7",
+              "Version": "1.6.7"
+            },
+            "ProviderDates": [
+              {
+                "Date": "2026-12-21T16:21:51.360Z",
+                "Type": "Insert"
+              },
+              {
+                "Date": "2026-12-21T16:21:51.361Z",
+                "Type": "Update"
+              }
+            ],
+            "RelatedUrls": [
+              {
+                "Description": "Download NASA-SSH_alt_ref_simple_grid_v1_1_20261214.nc",
+                "Type": "GET DATA",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-protected/NASA_SSH_REF_SIMPLE_GRID_V11/NASA-SSH_alt_ref_simple_grid_v1_1_20261214.nc"
+              },
+              {
+                "Description": "Download NASA-SSH_alt_ref_simple_grid_v1_1_20261214.nc.md5",
+                "Type": "EXTENDED METADATA",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/podaac-ops-cumulus-public/NASA_SSH_REF_SIMPLE_GRID_V11/NASA-SSH_alt_ref_simple_grid_v1_1_20261214.nc.md5"
+              },
+              {
+                "Description": "This link provides direct download access via S3 to the granule",
+                "Type": "GET DATA VIA DIRECT ACCESS",
+                "URL": "s3://podaac-ops-cumulus-protected/NASA_SSH_REF_SIMPLE_GRID_V11/NASA-SSH_alt_ref_simple_grid_v1_1_20261214.nc"
+              },
+              {
+                "Description": "This link provides direct download access via S3 to the granule",
+                "Type": "EXTENDED METADATA",
+                "URL": "s3://podaac-ops-cumulus-public/NASA_SSH_REF_SIMPLE_GRID_V11/NASA-SSH_alt_ref_simple_grid_v1_1_20261214.nc.md5"
+              },
+              {
+                "Description": "api endpoint to retrieve temporary credentials valid for same-region direct s3 access",
+                "Type": "VIEW RELATED INFORMATION",
+                "URL": "https://archive.podaac.earthdata.nasa.gov/s3credentials"
+              },
+              {
+                "Description": "OPeNDAP request URL",
+                "Subtype": "OPENDAP DATA",
+                "Type": "USE SERVICE API",
+                "URL": "https://opendap.earthdata.nasa.gov/collections/C4155232533-POCLOUD/granules/NASA-SSH_alt_ref_simple_grid_v1_1_20261214"
+              }
+            ],
+            "SpatialExtent": {
+              "HorizontalSpatialDomain": {
+                "Geometry": {
+                  "BoundingRectangles": [
+                    {
+                      "EastBoundingCoordinate": 180,
+                      "NorthBoundingCoordinate": 89.75,
+                      "SouthBoundingCoordinate": -89.75,
+                      "WestBoundingCoordinate": 0.25
+                    },
+                    {
+                      "EastBoundingCoordinate": -0.25,
+                      "NorthBoundingCoordinate": 89.75,
+                      "SouthBoundingCoordinate": -89.75,
+                      "WestBoundingCoordinate": -180
+                    }
+                  ]
+                }
+              }
+            },
+            "TemporalExtent": {
+              "RangeDateTime": {
+                "BeginningDateTime": "2026-12-09T00:00:00.000Z",
+                "EndingDateTime": "2026-12-19T00:00:00.000Z"
+              }
+            }
+          }
+        }
+      ],
+      "took": 46
+    },
+    "headers": {
+      "cmr-hits": "2",
+      "cmr-search-after": "[1796774400000,4469712644]",
+      "content-type": "application/vnd.nasa.cmr.umm_results+json;version=1.6.7; charset=utf-8"
+    },
+    "status": 200
+  }
+}

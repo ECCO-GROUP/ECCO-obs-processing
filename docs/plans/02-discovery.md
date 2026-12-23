@@ -81,10 +81,18 @@ The `plan` and `apply` commands stay in 05, as 01 set out.
    page, say) is a data failure.
 
 6. **Record CMR responses.** A script (not a test, run by the author) that fetches UMM-G JSON
-   for a handful of AVHRR v2.1, G02202, and NASA_SSH_REF_SIMPLE_GRID_V11 days and writes them to
+   for a handful of AVHRR v2.1 and NASA_SSH_REF_SIMPLE_GRID_V11 days and writes them to
    `tests/fixtures/cmr/` with secrets stripped, refusing to overwrite. Error cases (truncated
    page, 5xx, revision bump) are hand-edited copies, named as such. Tests replay them with
    `respx`; no test touches the network.
+   `scripts/record_cmr_fixtures.py` records each collection's lookup and every Granule search
+   page, with the request and only the `CMR-Hits`, `CMR-Search-After`, and content-type
+   headers; no login is sent, since CMR search is public. `tests/fixtures/cmr/README.md` points
+   back to the script. A fixed past window gives stable fixtures, and
+   AVHRR's is paged two at a time so it crosses a page boundary; a recent window shows Granules
+   that may still be preliminary. G02202 is not in CMR (NOAA@NSIDC serves it), so it waits for
+   the HTML adapter in 06. A recording is staged and renamed into place, so a failure leaves
+   nothing. The error copies are made in step 7, from these.
 
 7. **CMR adapter.** Search-after paging; `GranuleUR`; checksum from UMM-G
    `ArchiveAndDistributionInformation`; temporal extent; the data URL; `revision-date` as the
