@@ -1,52 +1,98 @@
 # 02 Discovery
 
-Goal: real Granule records from NASA CMR feeding the planner, with downloads on demand. CMR
-only; THREDDS and HTML adapters arrive with the first Dataset that needs them (06).
+Goal: real Granule records from NASA CMR feeding the planner, with downloads on demand. CMR is
+the only real adapter; THREDDS and HTML adapters arrive with the first Dataset that needs them
+(06). The interface and discovery stage are built for the weakest provider, which lists only a
+URL, a modified time, and perhaps a size, and are tested against a fake one.
 
-Done when: `ecco-obs plan` lists the Steps AVHRR OI v2.1 would build, from recorded CMR
-responses in tests and from live CMR on a developer's machine, and these Guarantees pass:
+Decisions this implements: ADR 0007 (revisions are content checksums, probed when not
+published; identity is the provider's stable name).
+
+Done when: recorded CMR responses for AVHRR OI v2.1, run through discovery and the planner with
+a test spec, give the Steps a scientist names for them; the live check passes on a developer's
+machine; and these Guarantees pass:
 
 - An incomplete provider listing never causes a withdrawal.
-- A metadata-only change to a CMR record does not change a Granule's revision.
+- A metadata-only change to a provider record does not change a Granule's revision.
+- A file moved or renamed without a change of content rebuilds nothing.
+
+The `plan` and `apply` commands stay in 05, as 01 set out.
 
 ## Steps
 
-1. **Adapter interface.** `Adapter.list(collection) -> Listing`, where a `Listing` is either
-   complete (with every Granule) or incomplete (with a reason); there is no partial success.
-   Each adapter declares its revision trust (`provider_revision`, `modified_time`, `none`).
-   Test first: the planner given an incomplete Listing makes no plan for that Dataset and records
-   one event; given a complete Listing missing a known Granule, records it withdrawn and flags its
-   Records without deleting them.
+1. **Listing types.** `Adapter.list(collection) -> Listing`, where a `Listing` is either
+   complete (every entry) or incomplete (a reason); there is no partial success. An entry has an
+   id and URL, and optionally a modified time, size, checksum, and coverage; the CMR adapter
+   also leaves out what a record lacks. The id is the provider's stable name (`GranuleUR`, or the
+   basename for scraped listings). Revision trust is set per entry: `provider_revision` with a
+   published checksum, `modified_time` when only a modified time or size can show a change;
+   `none` waits for a Dataset that needs it.
+   Test first: two entries with one id make the listing incomplete.
 
-2. **Record CMR responses.** A small script (not a test) that fetches CMR UMM-G JSON for a
-   handful of AVHRR v2.1 and G02202 days and writes them to `tests/fixtures/cmr/` with secrets
-   stripped. Tests replay them with `respx` or `responses`; no test touches the network.
+2. **Discovery stage.** Lists each collection once, however many specs read it, then compares
+   each complete listing with the Granule table and writes `seen`, `revised`, `moved`, and
+   `withdrawn` events. An incomplete listing writes one event per Dataset that reads the
+   collection, with the collection and reason in its detail, and those Datasets are left out of
+   the plan. The planner stays pure. Records built from a withdrawn Granule are not flagged in
+   the database; `status` finds them from their fingerprints.
+   Migration 0002 adds the listing's modified time and size to `granule`.
+   Test first, with a fake weak adapter: an incomplete listing plans nothing for its Datasets
+   and records one event each; a complete listing missing a known Granule withdraws it and
+   `status` reports its Records; two specs on one collection make one `list` call.
 
-3. **CMR adapter.** Search-after paging, `revision-id` and `revision-date`, temporal extent,
-   provider checksums from UMM-G `ArchiveAndDistributionInformation`, the data URL.
-   Test first, against recordings: paging across a boundary, a truncated page (incomplete), a
-   5xx mid-listing (incomplete, classed provider), a revision bump with unchanged checksum (no
-   new revision), a changed checksum (new revision).
+3. **Withdrawal guard.** A complete listing that would withdraw more than a share of a
+   collection's Granules (setting, placeholder default) is treated as incomplete and reported,
+   before anything is probed, since a changed page layout or a mass rename looks the same.
+   Approval arrives with the CLI in 05.
+   Test first: threshold boundaries; a guarded listing withdraws and downloads nothing.
 
-4. **Granule dates.** Coverage comes from UMM-G `TemporalExtent` only. Note what each recorded
-   Granule reports (instant or range, how the producer stamps a day); 04 depends on it.
+4. **Downloads.** httpx with Earthdata credentials from `.netrc` (auth kept across the redirect
+   to `urs.earthdata.nasa.gov`), timeouts, streaming to a temp file, checksum and size
+   verification where published, rename into a cache directory keyed by Granule id and
+   revision. Files stay cached until built; eviction is out of scope. Settings: `cache_dir`,
+   download timeout.
+   Test first: checksum or size mismatch is a data failure; timeout and 5xx are provider
+   failures; a second request for the same revision is served from cache.
+
+5. **Probe.** A new entry without a checksum or coverage, or a known one whose modified time or
+   size changed, is downloaded, checksummed, and dated from the file's own metadata (ACDD
+   `time_coverage_start` and `time_coverage_end`, else the time variable and its bounds). The
+   checksum is the revision. A probe that fails records a failed event for that Granule, which
+   is not planned and is probed again next run. Moves the netCDF reader to a runtime dependency.
+   Test first: a re-stamped file with unchanged content is not revised; a file moved to another
+   directory records `seen` with its new URL and plans nothing; a renamed file with a matching
+   checksum records `moved` and plans nothing; a renamed file with new content is a withdrawal
+   and a new Granule; a file with no readable time is a failed probe.
+
+6. **Record CMR responses.** A script (not a test, run by the author) that fetches UMM-G JSON
+   for a handful of AVHRR v2.1, G02202, and NASA_SSH_REF_SIMPLE_GRID_V11 days and writes them to
+   `tests/fixtures/cmr/` with secrets stripped, refusing to overwrite. Error cases (truncated
+   page, 5xx, revision bump) are hand-edited copies, named as such. Tests replay them with
+   `respx`; no test touches the network.
+
+7. **CMR adapter.** Search-after paging; `GranuleUR`; checksum from UMM-G
+   `ArchiveAndDistributionInformation`; temporal extent; the data URL; `revision-date` as the
+   modified time. Complete means every page succeeded and the entries collected equal
+   `CMR-Hits`.
+   Test first, against recordings: paging across a boundary; a truncated page (incomplete); a
+   5xx mid-listing (incomplete, classed provider); a `revision-id` bump with unchanged checksum
+   (no new revision); a changed checksum (new revision); a record with no checksum or no
+   temporal extent (left for the probe).
+
+8. **Granule dates.** Coverage comes from UMM-G `TemporalExtent` or the probe, never the
+   filename. Note what each recorded Granule reports (instant or range, how the producer stamps
+   a day, whether preliminary and final files share a day); 04 depends on it.
    Test first: each recorded fixture maps to the Step a scientist names for it.
 
-5. **Downloads.** Authenticated fetch with Earthdata credentials from `.netrc`, timeouts,
-   streaming to a temp file, checksum verification where published, rename into a cache
-   directory keyed by Granule id and revision. Cache eviction is out of scope.
-   Test first: checksum mismatch is a data failure; timeout is a provider failure; a second
-   request for the same revision is served from cache.
+9. **Live check.** `tests/live/test_cmr.py`, marked `live`: lists one recent week of each
+   configured CMR collection and asserts the response still parses. The live workflow stops
+   tolerating an empty run.
 
-6. **Collection listed once.** A run lists each collection once however many Datasets read it.
-   Test first: two specs on one collection, one recorded request.
-
-7. **Live check.** `tests/live/test_cmr.py`, marked `live`: lists one recent week of each
-   configured CMR collection and asserts the response still parses.
-
-8. **Findings note.** `docs/plans/02-findings.md`: extents, revision behaviour, and checksum
-   availability per provider, as seen in real records. 04 is revised against it.
+10. **Findings note.** `docs/plans/02-findings.md`: per collection, CMR or not, which of
+    checksum, coverage, modified time, and size the listing gives, revision behaviour, and how
+    often the probe would run. 04 is revised against it.
 
 ## Out of scope
 
-THREDDS and HTML adapters, selection policies beyond `all`, interim handling, roles.
+THREDDS and HTML adapters, the `plan` and `apply` commands, selection policies beyond `all`,
+interim handling, Roles, cache eviction, re-probing for `none` trust.
