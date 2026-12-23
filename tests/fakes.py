@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import signal
 import sys
+import threading
 import time
 from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -153,6 +154,12 @@ class SigkillOn:
         return build_ok(task)
 
 
+def build_leaves_a_thread(task: BuildTask) -> dict[str, np.ndarray]:
+    """Build, but leave a non-daemon thread that keeps the worker from exiting."""
+    threading.Thread(target=time.sleep, args=(60,)).start()
+    return build_ok(task)
+
+
 @dataclass(frozen=True)
 class WaitFor:
     """Block until a file exists, so a test can hold a run open."""
@@ -216,6 +223,12 @@ class Recorder:
 
     def __call__(self, name: str, key: RecordKey) -> None:
         self.seen.append((name, key))
+
+
+def interrupt_before_event(name: str, key: RecordKey) -> None:
+    """Checkpoint that acts as Ctrl-C in the apply process once a worker has reported."""
+    if name == "before_event":
+        raise KeyboardInterrupt
 
 
 @dataclass

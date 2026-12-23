@@ -1,5 +1,6 @@
 import multiprocessing
 import shutil
+import time
 from collections.abc import Iterator
 from dataclasses import replace
 from datetime import timedelta
@@ -8,9 +9,11 @@ from pathlib import Path
 import numpy as np
 import pytest
 
+from ecco_obs import apply as apply_mod
 from ecco_obs import state
 from ecco_obs.apply import LockHeld, PlanChanged, apply
 from ecco_obs.model import DataError, FailureClass, Granule, ProviderError, RecordKey, Step
+from ecco_obs.planner import Plan
 from ecco_obs.settings import Settings
 from ecco_obs.state import EventKind, RecordStatus
 from ecco_obs.store import ChunkStore
@@ -18,6 +21,7 @@ from tests import fakes
 from tests.fakes import START, FailOn, FakeSpec, daily_granules
 
 SPEC = FakeSpec()
+SST = FakeSpec(name="SST")
 DAY0 = Step.day(START)
 
 
@@ -83,6 +87,18 @@ class TestBuilds:
         run = state.get_run(db, result.run_id)
         assert run.outcome == "ok"
         assert run.finished_at is not None
+
+    def test_a_run_that_raises_is_finished_as_an_error(self, cfg: Settings, db: state.Db) -> None:
+        with pytest.raises(FileNotFoundError):
+            apply(cfg, [SPEC], catalog(), fakes.build_ok, approve="no-such-run")
+        (run,) = state.runs(db)
+        assert (run.outcome, run.finished_at is not None) == ("error", True)
+
+    def test_an_interrupted_run_is_finished_as_an_error(self, cfg: Settings, db: state.Db) -> None:
+        with pytest.raises(KeyboardInterrupt):
+            apply(cfg, [SPEC], catalog(1), fakes.build_ok, checkpoint=fakes.interrupt_before_event)
+        (run,) = state.runs(db)
+        assert run.outcome == "error"
 
     def test_leftover_temporaries_are_removed(self, cfg: Settings) -> None:
         stray = cfg.store_dir / "SSH" / "TPOSE" / "daily" / "x.npz.abc.tmp"
@@ -164,6 +180,16 @@ class TestFailures:
         assert (killed.status, killed.reason) == (RecordStatus.FAILED, "worker killed by SIGKILL")
         assert_built_records_match_store(cfg, db)
 
+    def test_a_worker_that_reports_but_does_not_exit_is_killed(
+        self, cfg: Settings, db: state.Db, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(apply_mod, "_EXIT_GRACE", 0.5)
+        started = time.monotonic()
+        result = apply(cfg, [SPEC], catalog(2), fakes.build_leaves_a_thread)
+        assert time.monotonic() - started < 20  # the lingering thread sleeps 60 s
+        assert (result.outcome, len(result.built)) == ("ok", 4)
+        assert_built_records_match_store(cfg, db)
+
     def test_a_worker_that_exits_without_a_result(self, cfg: Settings, db: state.Db) -> None:
         apply(cfg, [SPEC], catalog(1), fakes.build_exits)
         rec = state.records(db)[RecordKey("SSH", DAY0, "TPOSE")]
@@ -230,6 +256,35 @@ class TestHold:
         assert ChunkStore(cfg.store_dir).chunks().keys() == chunks.keys()
         assert (cfg.plans_dir / f"{result.run_id}.json").exists()
         assert state.get_run(db, result.run_id).outcome == "held"
+
+    def test_a_hold_on_one_dataset_does_not_hold_the_others(
+        self, cfg: Settings, db: state.Db
+    ) -> None:
+        specs = [*self.rebuild_everything(cfg), SST]
+        before = state.records(db)
+        result = apply(cfg, specs, catalog() | {"SST": daily_granules(2)}, fakes.build_ok)
+        assert result.outcome == "held"
+        assert [h.dataset for h in result.held] == ["SSH"]
+        assert {k.dataset for k in result.built} == {"SST"}
+        assert len(result.built) == 4
+        assert {k: r for k, r in state.records(db).items() if k.dataset == "SSH"} == before
+        saved = Plan.from_json((cfg.plans_dir / f"{result.run_id}.json").read_text())
+        assert set(saved.totals) == {"SSH"}
+        assert_built_records_match_store(cfg, db)
+
+    def test_an_approval_covers_only_the_datasets_it_held(
+        self, cfg: Settings, db: state.Db
+    ) -> None:
+        cat = catalog() | {"SST": daily_granules(2)}
+        apply(cfg, [SPEC, SST], cat, fakes.build_ok)
+        ssh_v2 = replace(SPEC, versions={"core": 2})
+        held = apply(cfg, [ssh_v2, SST], cat, fakes.build_ok)
+        sst_v2 = replace(SST, versions={"core": 2})
+        result = apply(cfg, [ssh_v2, sst_v2], cat, fakes.build_ok, approve=held.run_id)
+        assert result.outcome == "held"
+        assert [h.dataset for h in result.held] == ["SST"]
+        assert {k.dataset for k in result.built} == {"SSH"}
+        assert len(result.built) == 6
 
     def test_an_approved_plan_is_applied(self, cfg: Settings, db: state.Db) -> None:
         specs = self.rebuild_everything(cfg)

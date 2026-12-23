@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import json
 from collections import Counter
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import date
 from enum import StrEnum
@@ -96,6 +96,15 @@ class Plan:
     def count(self, dataset: str, action: Action) -> int:
         """Count one Dataset's Records planned for one reason."""
         return sum(1 for i in self.items if i.key.dataset == dataset and i.action is action)
+
+    def only(self, datasets: Collection[str]) -> Plan:
+        """Return the part of the plan for the listed Datasets."""
+        return Plan(
+            tuple(i for i in self.items if i.key.dataset in datasets),
+            {d: n for d, n in self.totals.items() if d in datasets},
+            tuple(k for k in self.quarantined if k.dataset in datasets),
+            {k: v for k, v in self.inputs.items() if k[0] in datasets},
+        )
 
     def rebuilds(self) -> tuple[PlanItem, ...]:
         """Return the rebuild items: what a run-size hold is about, and so what approval covers."""

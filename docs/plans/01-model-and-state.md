@@ -52,7 +52,8 @@ Delivered as three PRs: 01a (steps 1 to 3), 01b (step 4), 01c (steps 5 to 9).
    reprocess, so it counts only rebuilds (Records whose recorded fingerprint no longer matches),
    not first builds. A plan over a threshold (rebuilds per Dataset, or share of a Dataset's
    Records; settings, placeholder defaults 500 and 10%) is saved, reported, and not applied
-   unattended. Applying a saved plan replans and refuses if its rebuilds differ from the saved
+   unattended. A hold covers only the Datasets over a threshold; the rest of the run goes ahead.
+   Applying a saved plan replans and refuses if the held Datasets' rebuilds differ from the saved
    ones; first builds listed since the hold go ahead, since they were never what was held. The
    `apply --plan <id>` flag arrives with the CLI wiring in 05.
    Test first: threshold boundaries, first builds never held, that a held plan leaves state

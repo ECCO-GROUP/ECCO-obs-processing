@@ -10,7 +10,7 @@ Notable changes to ECCO-obs-processing. Versions follow [Semantic Versioning](ht
 - A SQLite state database: an event log of Granule and Record changes, with current-state
   tables rebuilt from it.
 - Planning and applying against fake Datasets: a run builds only Records whose fingerprint
-  changed, holds a large rebuild for approval, and retries, quarantines, or stops a Dataset on
-  failures. Not yet runnable on real data.
+  changed, holds a Dataset with a large rebuild for approval, and retries, quarantines, or stops
+  a Dataset on failures. Not yet runnable on real data.
 - `ecco-obs db upgrade` and `ecco-obs status`, reading settings from `ecco-obs.toml`.
   **Copy `ecco-obs.example.toml` to `ecco-obs.toml` and set its paths.**

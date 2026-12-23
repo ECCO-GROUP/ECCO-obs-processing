@@ -1,7 +1,10 @@
+import os
+import stat
 from datetime import date
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from ecco_obs.model import RecordKey, Step
 from ecco_obs.store import ChunkStore
@@ -26,6 +29,23 @@ def test_commit_replaces_the_old_chunk(tmp_path: Path) -> None:
     store.commit(KEY, store.write_temp(KEY, "old", np.zeros(3)))
     store.commit(KEY, store.write_temp(KEY, "new", np.ones(3)))
     assert [d for d, _ in store.chunks().values()] == ["new"]
+
+
+def test_commit_syncs_the_directory_so_the_rename_survives_power_loss(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = ChunkStore(tmp_path)
+    tmp = store.write_temp(KEY, "abc", np.ones(3))
+    synced: list[bool] = []
+    real_fsync = os.fsync
+
+    def fsync(fd: int) -> None:
+        synced.append(stat.S_ISDIR(os.fstat(fd).st_mode))
+        real_fsync(fd)
+
+    monkeypatch.setattr(os, "fsync", fsync)
+    store.commit(KEY, tmp)
+    assert synced == [True]
 
 
 def test_remove_temporaries(tmp_path: Path) -> None:

@@ -42,7 +42,15 @@ class ChunkStore:
 
     def commit(self, key: RecordKey, tmp: Path) -> None:
         """Move a written chunk into place, replacing the old one in one step."""
-        tmp.replace(self.path(key))
+        final = self.path(key)
+        tmp.replace(final)
+        # The rename lives in the directory; without this a power loss can undo it after the
+        # database has recorded the chunk as built.
+        fd = os.open(final.parent, os.O_RDONLY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
 
     def read(self, key: RecordKey) -> tuple[str, np.ndarray] | None:
         """Return the digest and data of a Record's chunk, or None if there is none."""
