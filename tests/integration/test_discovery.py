@@ -60,7 +60,7 @@ class FakeProbe:
     fail: dict[str, Exception] = field(default_factory=dict)
     calls: list[str] = field(default_factory=list)
 
-    def __call__(self, ref: CollectionRef, entry: ListingEntry) -> Probed:
+    def __call__(self, key: GranuleKey, entry: ListingEntry) -> Probed:
         self.calls.append(entry.url)
         if entry.url in self.fail:
             raise self.fail[entry.url]

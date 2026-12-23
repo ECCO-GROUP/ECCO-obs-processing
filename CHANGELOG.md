@@ -20,3 +20,5 @@ Notable changes to ECCO-obs-processing. Versions follow [Semantic Versioning](ht
   held as incomplete; the default is 5%.
 - Granules are downloaded to `cache_dir` with Earthdata logins from `~/.netrc`, verified
   against any published checksum and size. **Add your Earthdata login to `~/.netrc`.**
+- A Granule whose listing gives no checksum or dates is downloaded and dated from its own
+  netCDF metadata, never from its filename.

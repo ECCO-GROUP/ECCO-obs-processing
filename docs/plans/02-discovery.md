@@ -71,8 +71,14 @@ The `plan` and `apply` commands stay in 05, as 01 set out.
    revised; a file moved to another directory records `seen` with its new URL and plans
    nothing; a renamed file with a matching checksum records `moved` and plans nothing; a
    renamed file with new content is a withdrawal and a new Granule.
+   A time variable without bounds gives an instant (start equals end); how a spec turns an
+   instant into a Step is the spec's, and step 8 notes which Datasets do this. Model
+   calendars (`noleap`, `360_day`) are refused as data failures, since their dates are not
+   real days. The probe is given the Granule's identity, which after a move is not the
+   listing entry's name, so the download is cached where the build will look for it.
    Test first here: the probe's checksum and coverage for real netCDF files; a file with no
-   readable time is a data failure.
+   readable time, an unreadable time, a model calendar, or a file that is not netCDF (a login
+   page, say) is a data failure.
 
 6. **Record CMR responses.** A script (not a test, run by the author) that fetches UMM-G JSON
    for a handful of AVHRR v2.1, G02202, and NASA_SSH_REF_SIMPLE_GRID_V11 days and writes them to

@@ -52,8 +52,9 @@ class Probed:
     coverage_end: datetime
 
 
-# Downloads and reads one listed file. Raises ProviderError or DataError when it cannot.
-type Probe = Callable[[CollectionRef, ListingEntry], Probed]
+# Downloads and reads one listed file as the Granule it belongs to, which after a recorded move
+# is not the entry's own id. Raises ProviderError or DataError when it cannot.
+type Probe = Callable[[GranuleKey, ListingEntry], Probed]
 
 
 @dataclass(frozen=True)
@@ -222,7 +223,7 @@ class _Collection:
             start, end = prior.coverage_start, prior.coverage_end
         if revision is None or start is None or end is None:
             try:
-                probed = self.probe(self.ref, e)
+                probed = self.probe(r.key, e)
             except (ProviderError, DataError) as exc:
                 return _Failed(e, exc)
             revision = revision or probed.checksum
